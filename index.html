@@ -1584,7 +1584,7 @@ SOFTWARE.
     if(!code)return true;
     var rec=findRecord(gateRecords,code);
     if(!rec)return true;
-    if(rec.status==='disabled'||rec.status==='expired')return false;
+    if(rec.status==='disabled'||rec.status==='expired'||rec.status==='unbound')return false;
     if(rec.expiresAt&&Date.now()>Number(rec.expiresAt))return false;
     return true;
   }
