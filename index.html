@@ -3,6 +3,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <meta name="theme-color" content="#eef3f9">
 <title>玩转 AI · AI 灵感入口</title>
 <meta name="description" content="玩转 AI 配套导航：13 个主流 AI 平台一站直达，支持必应、百度、Google 全网搜索、收藏与深色模式。单文件离线可用。">
@@ -502,6 +505,7 @@ html[data-theme="dark"] .filter-btn[aria-pressed="true"]{background:rgba(73,91,1
 .gate-mark svg{width:24px;height:24px}
 .gate-panel h2{font-size:19px;font-weight:700;color:var(--text);margin:0}
 .gate-desc{font-size:12.5px;line-height:1.6;color:var(--text-2);margin:0}
+.gate-version{font-size:11px;letter-spacing:.4px;color:var(--text-3);margin:0;font-variant-numeric:tabular-nums}
 .gate-timer{display:flex;align-items:baseline;justify-content:center;gap:6px;font-size:13px;color:var(--text-2)}
 .gate-timer span{font-variant-numeric:tabular-nums;font-size:22px;font-weight:700;color:var(--accent);letter-spacing:.5px}
 .gate-form{display:flex;flex-direction:column;gap:11px}
@@ -764,6 +768,7 @@ textarea.card-input{min-height:120px;padding:10px 12px;resize:vertical;line-heig
     <span class="gate-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2c.7 4.9 3.9 8.1 8.8 8.8-4.9.7-8.1 3.9-8.8 8.8-.7-4.9-3.9-8.1-8.8-8.8 4.9-.7 8.1-3.9 8.8-8.8Z"></path></svg></span>
     <h2 id="gateTitle">激活后使用</h2>
     <p class="gate-desc" id="gateDesc">输入卡密解锁全部功能；未激活状态可免费试用 10 分钟。</p>
+    <p class="gate-version" id="gateVersion"></p>
     <div class="gate-timer" id="gateTimer" hidden>试用剩余 <span id="gateLeft">10:00</span></div>
     <form class="gate-form" id="gateForm" novalidate="">
       <input class="gate-card-input" id="gateCard" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="WZAI-XXXX-XXXX-XXXX" aria-label="卡密">
@@ -1445,6 +1450,7 @@ SOFTWARE.
   /* ---------- 卡密激活门禁 ---------- */
   /* ================= 卡密数据服务（本地持久化 + 模拟异步加载） ================= */
   var DB_KEY='wz_ai_nav_card_db',DEVICE_KEY='wz_ai_nav_device';
+  var CARD_APP_VERSION='v2.0 · 3500 卡密';
   var CARD_TYPES={
     hour:{label:'时卡',ms:3600*1000},
     day:{label:'天卡',ms:24*3600*1000},
@@ -1560,8 +1566,21 @@ SOFTWARE.
   }
   var GATE_TRIAL_MS=10*60*1000;
   var gateRecords=[];
+  function activeRecordValid(){
+    var code=storage.get(GATE_CARD_KEY,'');
+    if(!code)return true;
+    var rec=findRecord(gateRecords,code);
+    if(!rec)return true;
+    if(rec.status==='disabled'||rec.status==='expired')return false;
+    if(rec.expiresAt&&Date.now()>Number(rec.expiresAt))return false;
+    return true;
+  }
   function gateStatus(){
-    if(storage.get(GATE_ACTIVE_KEY,'')==='1')return 'active';
+    if(storage.get(GATE_ACTIVE_KEY,'')==='1'){
+      if(!activeRecordValid()){
+        storage.set(GATE_ACTIVE_KEY,'0');storage.set(GATE_CARD_KEY,'');
+      }else{return 'active';}
+    }
     var start=Number(storage.get(GATE_TRIAL_KEY,''));
     if(!start||isNaN(start)){start=Date.now();storage.set(GATE_TRIAL_KEY,String(start));}
     return (GATE_TRIAL_MS-(Date.now()-start))>0?'trial':'locked';
@@ -1569,7 +1588,8 @@ SOFTWARE.
   function fmtLeft(ms){var s=Math.max(0,Math.ceil(ms/1000)),m=Math.floor(s/60),sec=s%60;return (m<10?'0':'')+m+':'+(sec<10?'0':'')+sec;}
   var gateEl=$('gate'),gateBanner=$('gateBanner'),gateCard=$('gateCard'),gateError=$('gateError'),
       gateTimer=$('gateTimer'),gateLeft=$('gateLeft'),gateBannerLeft=$('gateBannerLeft'),
-      gateTrial=$('gateTrial'),gateTitle=$('gateTitle'),gateDesc=$('gateDesc');
+      gateTrial=$('gateTrial'),gateTitle=$('gateTitle'),gateDesc=$('gateDesc'),gateVersion=$('gateVersion');
+  gateVersion.textContent=CARD_APP_VERSION;
   var gateTimerId=null;
   function gateLockBackground(on){
     [shellEl,dockEl].forEach(function(el){if(!el)return;try{el.inert=on;}catch(e){}if(on)el.setAttribute('inert','');else el.removeAttribute('inert');});
@@ -1602,16 +1622,19 @@ SOFTWARE.
     },1000);
   }
   function showGateError(msg){gateError.textContent=msg;gateError.hidden=false;}
+  var gateSubmitBtn=$('gateSubmit');
   $('gateForm').addEventListener('submit',function(e){
     e.preventDefault();
+    if(gateSubmitBtn.disabled)return;
     var raw=normalizeCard(gateCard.value);
-    if(!raw){showGateError('请输入卡密');return;}
+    gateSubmitBtn.disabled=true;
+    if(!raw){showGateError('请输入卡密');gateSubmitBtn.disabled=false;return;}
     var rec=findRecord(gateRecords,raw);
-    if(!rec){showGateError('卡密无效，请核对后重试');return;}
-    if(rec.status==='disabled'){showGateError('该卡密已被禁用');return;}
-    if(rec.status==='used'||rec.status==='unbound'){showGateError('该卡密已使用，禁止再次使用');return;}
-    if(rec.status==='expired'){showGateError('该卡密已过期');return;}
-    if(rec.boundDevice&&rec.boundDevice!==deviceId()){showGateError('该卡密已绑定其他设备，禁止在本机使用');return;}
+    if(!rec){showGateError('卡密无效，请核对后重试');gateSubmitBtn.disabled=false;return;}
+    if(rec.status==='disabled'){showGateError('该卡密已被禁用');gateSubmitBtn.disabled=false;return;}
+    if(rec.status==='used'||rec.status==='unbound'){showGateError('该卡密已使用，禁止再次使用');gateSubmitBtn.disabled=false;return;}
+    if(rec.status==='expired'){showGateError('该卡密已过期');gateSubmitBtn.disabled=false;return;}
+    if(rec.boundDevice&&rec.boundDevice!==deviceId()){showGateError('该卡密已绑定其他设备，禁止在本机使用');gateSubmitBtn.disabled=false;return;}
     var dev=deviceId();
     rec.status='used';rec.boundDevice=dev;rec.activatedAt=nowIso();
     rec.expiresAt=rec.type==='permanent'?null:new Date(Date.now()+CARD_TYPES[rec.type].ms).toISOString();
@@ -1619,7 +1642,7 @@ SOFTWARE.
     saveCards(gateRecords);
     storage.set(GATE_ACTIVE_KEY,'1');storage.set(GATE_CARD_KEY,rec.code);
     var oldUsed=storage.parse(GATE_USED_KEY,[]);if(oldUsed.indexOf(raw)<0){oldUsed.push(raw);storage.set(GATE_USED_KEY,JSON.stringify(oldUsed));}
-    gateError.hidden=true;gateRender();
+    gateError.hidden=true;gateSubmitBtn.disabled=false;gateRender();
   });
   function initGate(){
     gateTrial.addEventListener('click',function(){gateEl.classList.add('is-hidden');gateBanner.classList.remove('is-hidden');gateBanner.hidden=false;gateLockBackground(false);});
