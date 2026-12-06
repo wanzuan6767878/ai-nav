@@ -521,6 +521,98 @@ html[data-theme="dark"] .filter-btn[aria-pressed="true"]{background:rgba(73,91,1
 .gate-banner b{font-variant-numeric:tabular-nums;color:var(--accent);font-weight:700}
 .gate-banner button{border:0;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:5px 12px;font-size:12px;font-weight:620;cursor:pointer}
 @media (max-width:480px){.gate{padding:16px}.gate-panel{border-radius:26px;padding:24px 20px 20px}}
+
+/* ===== 卡密管理 · 统一 Modal / 统计 / 表格 ===== */
+.nav-manage-btn{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border:1px solid var(--hairline);border-radius:999px;background:var(--glass);color:var(--text-2);font-size:12px;font-weight:600;backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);cursor:pointer;transition:transform .18s,background .18s,color .18s}
+.nav-manage-btn:hover{color:var(--text);background:var(--glass-strong);transform:translateY(-1px)}
+.nav-manage-btn svg{width:15px;height:15px}
+
+.card-modal-mask{position:fixed;inset:0;z-index:1100;background:rgba(7,14,25,.38);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:22px;opacity:0;transition:opacity .24s var(--ease)}
+.card-modal-mask.is-open{opacity:1}
+.card-modal{width:100%;max-width:860px;max-height:86vh;display:flex;flex-direction:column;border:1px solid var(--hairline);border-radius:28px;background:var(--glass-strong);box-shadow:var(--shadow-float);backdrop-filter:blur(42px) saturate(190%);-webkit-backdrop-filter:blur(42px) saturate(190%);overflow:hidden;transform:translateY(14px) scale(.98);opacity:0;transition:transform .26s var(--spring),opacity .24s var(--ease)}
+.card-modal-mask.is-open .card-modal{transform:none;opacity:1}
+.card-modal-head{display:flex;align-items:center;gap:10px;padding:18px 22px 14px}
+.card-modal-head h3{font-size:16px;font-weight:700;margin:0;flex:1}
+.card-modal-close{flex:none;width:32px;height:32px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:11px;background:var(--glass);color:var(--text-2);cursor:pointer}
+.card-modal-close:hover{color:var(--text);background:var(--card-hover)}
+.card-modal-body{padding:0 22px;overflow-y:auto;flex:1}
+.card-modal-foot{display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:14px 22px 18px}
+.card-modal-foot .btn{min-height:40px}
+.card-modal-title{font-size:16px;font-weight:700;margin:0;flex:1}
+.card-modal-sub{font-size:11.5px;color:var(--text-3);margin:3px 0 0}
+.card-btn{min-height:38px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--glass-strong);color:var(--text);font-size:12.5px;font-weight:620;cursor:pointer;transition:transform .18s,background .18s}
+.card-btn:hover{background:var(--card-hover)}
+.card-btn:disabled{opacity:.5;cursor:not-allowed}
+.btn[disabled],.btn.is-loading{opacity:.55;pointer-events:none}
+.btn.is-loading::after{content:"";display:inline-block;width:13px;height:13px;margin-left:7px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.stat-row{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:4px 0 16px}
+.stat-card{border:1px solid var(--line);border-radius:18px;background:var(--card);padding:13px 14px;box-shadow:var(--shadow-card)}
+.stat-card .stat-num{font-size:21px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--text)}
+.stat-card .stat-label{font-size:11.5px;color:var(--text-2);margin-top:3px}
+.stat-card .stat-sub{font-size:10.5px;color:var(--text-3);margin-top:4px;line-height:1.5}
+
+.card-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px}
+.card-field{display:flex;align-items:center;gap:8px;flex:1;min-width:180px}
+.card-field label{font-size:12px;color:var(--text-2);white-space:nowrap}
+.card-input,.card-select{min-height:40px;border:1px solid var(--hairline);border-radius:13px;background:var(--glass);color:var(--text);padding:0 12px;font-size:13px;outline:none}
+.card-input{flex:1;font-family:var(--mono);letter-spacing:.6px}
+.card-input:focus,.card-select:focus{border-color:color-mix(in srgb,var(--accent) 32%,var(--hairline));box-shadow:0 0 0 4px var(--accent-soft)}
+.card-select{cursor:pointer}
+
+.card-table-wrap{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--card)}
+.card-table{width:100%;border-collapse:collapse;font-size:12.5px}
+.card-table th{font-size:11px;color:var(--text-3);font-weight:600;text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+.card-table td{padding:11px 12px;border-bottom:1px solid var(--line);color:var(--text-2);vertical-align:middle}
+.card-table tr:last-child td{border-bottom:0}
+.card-code{font-family:var(--mono);font-size:12px;color:var(--text);letter-spacing:.4px;white-space:nowrap}
+.tag{display:inline-flex;align-items:center;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:600;background:var(--fill);color:var(--text-2)}
+.tag.t-used{background:var(--green-soft);color:var(--green)}
+.tag.t-expired{background:var(--warn-soft);color:var(--warn)}
+.tag.t-unbound{background:var(--accent-soft);color:var(--accent)}
+.tag.t-disabled{background:var(--fill-strong);color:var(--text-3)}
+
+.card-empty,.card-error,.card-loading{padding:34px 18px;text-align:center;color:var(--text-2);font-size:13px}
+.card-error{color:#d64545}
+.card-loading .skeleton-row{display:flex;gap:12px;padding:12px}
+.skeleton-row .sk{height:16px;border-radius:8px;background:var(--fill-strong);flex:1;animation:skpulse 1.2s ease-in-out infinite}
+@keyframes skpulse{0%,100%{opacity:.5}50%{opacity:1}}
+
+.card-pager{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px}
+.card-pager .pager-info{font-size:12px;color:var(--text-3);font-variant-numeric:tabular-nums}
+.pager-btns{display:flex;gap:8px}
+.pager-btns .btn{min-height:36px;padding:0 13px;font-size:12px}
+
+.card-detail{border:1px solid var(--line);border-radius:18px;background:var(--card);padding:16px;margin:12px 0}
+.detail-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px 16px;font-size:12.5px}
+.detail-grid .d-item{display:flex;flex-direction:column;gap:3px}
+.detail-grid .d-k{font-size:11px;color:var(--text-3)}
+.detail-grid .d-v{color:var(--text)}
+.detail-history{margin-top:12px;font-size:12px}
+.detail-history h4{font-size:12px;color:var(--text-2);margin:0 0 8px}
+.detail-history ul{margin:0;padding-left:18px;color:var(--text-2)}
+.detail-history li{margin:4px 0;line-height:1.5}
+.stat-card .stat-value{font-size:21px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--text)}
+.detail-item{display:flex;flex-direction:column;gap:3px;font-size:12.5px}
+.detail-item span{font-size:11px;color:var(--text-3)}
+.detail-item b{color:var(--text);margin-top:2px}
+.detail-history-line{margin:4px 0;color:var(--text-2);line-height:1.5;font-size:12px}
+textarea.card-input{min-height:120px;padding:10px 12px;resize:vertical;line-height:1.5}
+.card-toast{position:fixed;left:50%;bottom:42px;transform:translateX(-50%) translateY(10px);z-index:1200;background:var(--glass-strong);border:1px solid var(--hairline);color:var(--text);padding:10px 16px;border-radius:14px;font-size:13px;box-shadow:var(--shadow-float);opacity:0;transition:opacity .22s,transform .22s;max-width:80vw}
+.card-toast.show{opacity:1;transform:translateX(-50%)}
+.card-toast.error{color:#d64545;border-color:#d6454555}
+.card-toast.success{color:var(--accent)}
+
+@media (max-width:640px){
+  .stat-row{grid-template-columns:repeat(3,1fr)}
+  .card-modal{max-height:92vh;border-radius:24px 24px 0 0;transform:translateY(100%)}
+  .card-modal-mask{align-items:flex-end;padding:0}
+  .card-table{font-size:11.5px}
+  .card-table th,.card-table td{padding:9px 8px}
+  .detail-grid{grid-template-columns:1fr}
+  .card-toolbar{gap:8px}
+}
 </style>
 </head>
 <body>
@@ -539,6 +631,7 @@ html[data-theme="dark"] .filter-btn[aria-pressed="true"]{background:rgba(73,91,1
     <div class="top-spacer"></div>
     <span class="local-status"><i></i>本地可用 · 无需联网</span>
     <div class="top-actions">
+      <button class="nav-manage-btn" id="manageBtn" type="button">卡密管理</button>
       <button class="icon-btn" id="helpBtn" type="button" aria-label="使用指南" title="使用指南">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M9.7 9a2.4 2.4 0 0 1 4.6.9c0 1.6-2.3 1.9-2.3 3.4"></path><path d="M12 17h.01"></path></svg>
       </button>
@@ -682,6 +775,42 @@ html[data-theme="dark"] .filter-btn[aria-pressed="true"]{background:rgba(73,91,1
 </div>
 <div class="gate-banner" id="gateBanner" hidden="">
   <span>试用剩余</span><b id="gateBannerLeft">10:00</b><button type="button" id="gateBannerOpen">激活</button>
+</div>
+
+<div class="card-modal-mask" id="manageMask" hidden>
+  <div class="card-modal" role="dialog" aria-modal="true" aria-label="卡密管理">
+    <header class="card-modal-head">
+      <div>
+        <h2 class="card-modal-title">卡密管理</h2>
+        <p class="card-modal-sub" id="manageSub">本机本地持久化 · 刷新不丢失状态</p>
+      </div>
+      <button class="card-modal-close" id="manageClose" type="button" aria-label="关闭">×</button>
+    </header>
+    <div class="card-modal-body" id="manageBody">
+      <div class="card-loading" id="manageLoading">
+        <div class="skeleton-row"></div><div class="skeleton-row"></div><div class="skeleton-row"></div>
+      </div>
+      <div class="card-error" id="manageError" hidden>
+        <p>网络异常，请检查网络后重试</p>
+        <button class="card-btn" id="manageRetry" type="button">重试</button>
+      </div>
+      <div id="managePanel" hidden>
+        <div class="stat-row" id="statRow"></div>
+        <div class="card-toolbar">
+          <input class="card-input" id="filterCode" type="text" autocomplete="off" spellcheck="false" placeholder="按卡密搜索">
+          <select class="card-select" id="filterType"><option value="">全部类型</option></select>
+          <select class="card-select" id="filterStatus"><option value="">全部状态</option></select>
+          <button class="card-btn" id="btnQuery" type="button">查询</button>
+          <button class="card-btn" id="btnUnbindOpen" type="button">解绑卡密</button>
+          <button class="card-btn" id="btnGenBatch" type="button">批量生成</button>
+          <button class="card-btn" id="btnImport" type="button">导入</button>
+          <button class="card-btn" id="btnExport" type="button">导出</button>
+        </div>
+        <div class="card-table-wrap" id="tableWrap"></div>
+        <div class="card-pager" id="pager"></div>
+      </div>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -1314,14 +1443,123 @@ SOFTWARE.
   }catch(e){}
 
   /* ---------- 卡密激活门禁 ---------- */
+  /* ================= 卡密数据服务（本地持久化 + 模拟异步加载） ================= */
+  var DB_KEY='wz_ai_nav_card_db',DEVICE_KEY='wz_ai_nav_device';
+  var CARD_TYPES={
+    hour:{label:'时卡',ms:3600*1000},
+    day:{label:'天卡',ms:24*3600*1000},
+    week:{label:'周卡',ms:7*24*3600*1000},
+    month:{label:'月卡',ms:30*24*3600*1000},
+    year:{label:'年卡',ms:365*24*3600*1000},
+    permanent:{label:'永久卡',ms:null}
+  };
+  var CARD_STATUS={unused:'未使用',used:'已使用',expired:'已过期',unbound:'已解绑',disabled:'禁用'};
   var GATE_TRIAL_KEY='wz_ai_nav_trial_start',GATE_ACTIVE_KEY='wz_ai_nav_activated',GATE_CARD_KEY='wz_ai_nav_card',GATE_USED_KEY='wz_ai_nav_used';
   var GATE_TRIAL_MS=10*60*1000;
   function gateRng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
   function buildCardPool(){var r=gateRng(20261206),chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',pool=[];for(var i=0;i<500;i++){var s='';for(var j=0;j<12;j++){s+=chars[Math.floor(r()*chars.length)];}pool.push('WZAI-'+s.slice(0,4)+'-'+s.slice(4,8)+'-'+s.slice(8,12));}return pool;}
-  var CARD_POOL=buildCardPool();
-  var CARD_SET={};CARD_POOL.forEach(function(c){CARD_SET[normalizeCard(c)]=1;});
   function normalizeCard(v){return String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'');}
-  function usedCards(){return storage.parse(GATE_USED_KEY,[]);}
+  function deviceId(){var d=storage.get(DEVICE_KEY,'');if(!d){d='dev-'+Math.random().toString(36).slice(2,10)+Date.now().toString(36);storage.set(DEVICE_KEY,d);}return d;}
+  function nowIso(){return new Date().toISOString();}
+  function makeRecord(code,type,status,usedFlag){
+    return {code:code,type:type,status:status,boundDevice:null,
+      createdAt:nowIso(),activatedAt:usedFlag?nowIso():null,expiresAt:null,unbindCount:0,
+      history:[{action:usedFlag?'activate':'migrate',at:nowIso(),detail:usedFlag?'旧版本已使用记录迁移':'迁移：初始未使用'}]};
+  }
+  function normalizeExpired(records){
+    var now=Date.now();
+    records.forEach(function(r){
+      if(r.type!=='permanent'&&r.expiresAt&&new Date(r.expiresAt).getTime()<now&&(r.status==='used'||r.status==='unbound')){r.status='expired';}
+    });
+    return records;
+  }
+  function migrateCards(){
+    var existing=storage.parse(DB_KEY,null);
+    if(Array.isArray(existing)&&existing.length) return existing;
+    var oldUsed=storage.parse(GATE_USED_KEY,[]);
+    var oldPool=buildCardPool();
+    var records=oldPool.map(function(code){
+      var used=oldUsed.indexOf(normalizeCard(code))>=0;
+      return makeRecord(code,'permanent',used?'used':'unused',used);
+    });
+    var seen={};records.forEach(function(r){seen[normalizeCard(r.code)]=1;});
+    var batches=[['hour',500,101],['day',500,102],['week',500,103],['month',500,104],['year',500,105],['permanent',500,106]];
+    var dup=0;
+    batches.forEach(function(b){
+      var type=b[0],count=b[1],seed=b[2],r=gateRng(seed),chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      for(var i=0;i<count;i++){
+        var s='';for(var j=0;j<12;j++){s+=chars[Math.floor(r()*chars.length)];}
+        var code='WZAI-'+s.slice(0,4)+'-'+s.slice(4,8)+'-'+s.slice(8,12);
+        var norm=normalizeCard(code);
+        if(seen[norm]){dup++;continue;}
+        seen[norm]=1;records.push(makeRecord(code,type,'unused',false));
+      }
+    });
+    storage.set(DB_KEY,JSON.stringify(records));
+    return records;
+  }
+  function loadCards(){
+    return new Promise(function(resolve,reject){
+      setTimeout(function(){
+        try{
+          var db=storage.parse(DB_KEY,null);
+          if(!Array.isArray(db)||!db.length){db=migrateCards();}
+          db=normalizeExpired(db);
+          storage.set(DB_KEY,JSON.stringify(db));
+          resolve(db);
+        }catch(e){reject(e);}
+      },120);
+    });
+  }
+  function saveCards(records){storage.set(DB_KEY,JSON.stringify(records));}
+  function findRecord(records,code){var norm=normalizeCard(code);return records.find(function(r){return normalizeCard(r.code)===norm;})||null;}
+  function cardDurationText(type){var t=CARD_TYPES[type];return t.ms===null?'永久':(t.label);}
+  function remainingText(rec){
+    if(rec.type==='permanent') return '永久';
+    if(!rec.expiresAt) return '—';
+    var ms=new Date(rec.expiresAt).getTime()-Date.now();
+    if(ms<=0) return '已过期';
+    var m=Math.floor(ms/60000),d=Math.floor(m/1440);
+    return d>0?d+' 天 '+ (m%1440)+' 小时':(m>0?m+' 分钟':'不足 1 分钟');
+  }
+  function cardStats(records){
+    var s={total:records.length,unused:0,used:0,expired:0,unbound:0,disabled:0,bound:0,byType:{}};
+    Object.keys(CARD_TYPES).forEach(function(t){s.byType[t]=0;});
+    records.forEach(function(r){
+      s[r.status]=(s[r.status]||0)+1;
+      if(r.boundDevice) s.bound++;
+      s.byType[r.type]=(s.byType[r.type]||0)+1;
+    });
+    return s;
+  }
+  function filterCards(records,q){
+    var code=(q.code||'').trim().toLowerCase(),type=q.type||'',status=q.status||'';
+    return records.filter(function(r){
+      if(type&&r.type!==type) return false;
+      if(status&&r.status!==status) return false;
+      if(code&&r.code.toLowerCase().indexOf(code)<0) return false;
+      return true;
+    });
+  }
+  function paginate(list,page,size){var start=(page-1)*size;return {rows:list.slice(start,start+size),page:page,pages:Math.max(1,Math.ceil(list.length/size)),total:list.length};}
+  function importCards(records,text,type){
+    var lines=String(text||'').split(/\r?\n/).map(function(x){return x.trim();}).filter(Boolean);
+    var seen={};records.forEach(function(r){seen[normalizeCard(r.code)]=1;});
+    var added=0,dup=0,fail=0;var fresh=[];
+    lines.forEach(function(line){
+      var norm=normalizeCard(line);
+      if(!norm||norm.length!==12){fail++;return;}
+      if(seen[norm]){dup++;return;}
+      seen[norm]=1;fresh.push(makeRecord(line.toUpperCase(),type||'permanent','unused',false));added++;
+    });
+    var out=records.concat(fresh);saveCards(out);
+    return {added:added,dup:dup,fail:fail,records:out};
+  }
+  function exportCards(records){
+    return records.map(function(r){return r.code+'\t'+CARD_TYPES[r.type].label+'\t'+CARD_STATUS[r.status];}).join('\n');
+  }
+  var GATE_TRIAL_MS=10*60*1000;
+  var gateRecords=[];
   function gateStatus(){
     if(storage.get(GATE_ACTIVE_KEY,'')==='1')return 'active';
     var start=Number(storage.get(GATE_TRIAL_KEY,''));
@@ -1368,16 +1606,209 @@ SOFTWARE.
     e.preventDefault();
     var raw=normalizeCard(gateCard.value);
     if(!raw){showGateError('请输入卡密');return;}
-    if(!CARD_SET[raw]){showGateError('卡密无效，请核对后重试');return;}
-    var used=usedCards();
-    if(used.indexOf(raw)>=0){showGateError('该卡密已在本机使用过');return;}
-    used.push(raw);storage.set(GATE_USED_KEY,JSON.stringify(used));
-    storage.set(GATE_ACTIVE_KEY,'1');storage.set(GATE_CARD_KEY,raw);
+    var rec=findRecord(gateRecords,raw);
+    if(!rec){showGateError('卡密无效，请核对后重试');return;}
+    if(rec.status==='disabled'){showGateError('该卡密已被禁用');return;}
+    if(rec.status==='used'||rec.status==='unbound'){showGateError('该卡密已使用，禁止再次使用');return;}
+    if(rec.status==='expired'){showGateError('该卡密已过期');return;}
+    if(rec.boundDevice&&rec.boundDevice!==deviceId()){showGateError('该卡密已绑定其他设备，禁止在本机使用');return;}
+    var dev=deviceId();
+    rec.status='used';rec.boundDevice=dev;rec.activatedAt=nowIso();
+    rec.expiresAt=rec.type==='permanent'?null:new Date(Date.now()+CARD_TYPES[rec.type].ms).toISOString();
+    rec.history.push({action:'activate',at:nowIso(),detail:'设备 '+dev+' 激活'});
+    saveCards(gateRecords);
+    storage.set(GATE_ACTIVE_KEY,'1');storage.set(GATE_CARD_KEY,rec.code);
+    var oldUsed=storage.parse(GATE_USED_KEY,[]);if(oldUsed.indexOf(raw)<0){oldUsed.push(raw);storage.set(GATE_USED_KEY,JSON.stringify(oldUsed));}
     gateError.hidden=true;gateRender();
   });
-  gateTrial.addEventListener('click',function(){gateEl.classList.add('is-hidden');gateBanner.classList.remove('is-hidden');gateBanner.hidden=false;gateLockBackground(false);});
-  $('gateBannerOpen').addEventListener('click',function(){gateBanner.classList.add('is-hidden');gateBanner.hidden=true;gateEl.classList.remove('is-hidden');});
-  gateRender();
+  function initGate(){
+    gateTrial.addEventListener('click',function(){gateEl.classList.add('is-hidden');gateBanner.classList.remove('is-hidden');gateBanner.hidden=false;gateLockBackground(false);});
+    $('gateBannerOpen').addEventListener('click',function(){gateBanner.classList.add('is-hidden');gateBanner.hidden=true;gateEl.classList.remove('is-hidden');});
+    gateRender();
+  }
+  loadCards().then(function(db){gateRecords=db;initGate();}).catch(function(){showGateError('网络异常，请检查网络后重试');});
+
+  /* ================= 卡密管理面板 ================= */
+  var mRecords=[],mPage=1,mSize=10,mFilter={code:'',type:'',status:''};
+  var mMask=$('manageMask'),mLoading=$('manageLoading'),mError=$('manageError'),mPanel=$('managePanel');
+  function fmtTime(iso){if(!iso)return '—';var d=new Date(iso);return d.toLocaleString('zh-CN',{hour12:false});}
+  function maskCode(code){return code.slice(0,8)+'****-****';}
+  function createModal(opts){
+    var mask=document.createElement('div');mask.className='card-modal-mask';
+    var modal=document.createElement('div');modal.className='card-modal';
+    var head=document.createElement('header');head.className='card-modal-head';
+    var title=document.createElement('h3');title.className='card-modal-title';title.textContent=opts.title||'';
+    var close=document.createElement('button');close.className='card-modal-close';close.type='button';close.setAttribute('aria-label','关闭');close.textContent='×';
+    head.appendChild(title);head.appendChild(close);
+    var body=document.createElement('div');body.className='card-modal-body';
+    if(typeof opts.body==='string'){body.innerHTML=opts.body;}else if(opts.body){body.appendChild(opts.body);}
+    var foot=document.createElement('footer');foot.className='card-modal-foot';
+    (opts.buttons||[]).forEach(function(b){
+      var btn=document.createElement('button');btn.className='card-btn';btn.type='button';btn.textContent=b.label;
+      if(b.disabled)btn.disabled=true;
+      btn.addEventListener('click',function(){if(btn.disabled)return;if(b.onClick)b.onClick(btn,mask);});
+      foot.appendChild(btn);
+    });
+    modal.appendChild(head);modal.appendChild(body);modal.appendChild(foot);mask.appendChild(modal);
+    document.body.appendChild(mask);
+    requestAnimationFrame(function(){mask.classList.add('is-open');});
+    function destroy(){mask.classList.remove('is-open');setTimeout(function(){mask.remove();},240);}
+    close.addEventListener('click',function(){if(opts.onClose)opts.onClose();destroy();});
+    mask.addEventListener('click',function(e){if(e.target===mask){if(opts.onClose)opts.onClose();destroy();}});
+    return {mask:mask,modal:modal,body:body,destroy:destroy};
+  }
+  function toast(msg,type){
+    var t=document.createElement('div');t.className='card-toast'+(type?' '+type:'');t.textContent=msg;document.body.appendChild(t);
+    requestAnimationFrame(function(){t.classList.add('show');});setTimeout(function(){t.remove();},2200);
+  }
+  function mShowLoading(){mLoading.hidden=false;mError.hidden=true;mPanel.hidden=true;}
+  function mShowError(){mLoading.hidden=true;mPanel.hidden=true;mError.hidden=false;}
+  function mShowPanel(){mLoading.hidden=true;mError.hidden=true;mPanel.hidden=false;renderStats();renderTable();}
+  function openManage(){
+    mMask.hidden=false;requestAnimationFrame(function(){mMask.classList.add('is-open');});
+    mShowLoading();
+    loadCards().then(function(db){mRecords=db;mPage=1;mShowPanel();}).catch(function(){mShowError();});
+  }
+  function closeManage(){mMask.classList.remove('is-open');setTimeout(function(){mMask.hidden=true;},240);}
+  function statCard(label,value,cls){return '<div class="stat-card"><div class="stat-value">'+value+'</div><div class="stat-label">'+label+'</div>'+(cls?'<span class="tag">'+cls+'</span>':'')+'</div>';}
+  function renderStats(){
+    var s=cardStats(mRecords),html='';
+    html+=statCard('总卡密',s.total);
+    html+=statCard('未使用',s.unused);
+    html+=statCard('已使用',s.used);
+    html+=statCard('已过期',s.expired);
+    html+=statCard('已绑定',s.bound);
+    html+=statCard('已解绑',s.unbound);
+    $('statRow').innerHTML=html;
+    var typeParts=Object.keys(CARD_TYPES).map(function(t){return CARD_TYPES[t].label+' '+s.byType[t];});
+    $('manageSub').textContent='本机本地持久化 · 类型统计：'+typeParts.join(' · ');
+  }
+  function tagHtml(status){return '<span class="tag t-'+status+'">'+CARD_STATUS[status]+'</span>';}
+  function renderTable(){
+    var list=filterCards(mRecords,mFilter),page=paginate(list,mPage,mSize);
+    var wrap=$('tableWrap');
+    if(!list.length){wrap.innerHTML='<div class="card-empty">暂无符合条件的卡密</div>';$('pager').innerHTML='';return;}
+    var rows=page.rows.map(function(r){
+      var bound=r.boundDevice||'—',exp=r.expiresAt?fmtTime(r.expiresAt):'永久';
+      return '<tr><td class="mono">'+r.code+'</td><td>'+CARD_TYPES[r.type].label+'</td><td>'+tagHtml(r.status)+'</td><td>'+bound+'</td><td>'+exp+'<br><span style="color:var(--text-3);font-size:11px">剩余：'+remainingText(r)+'</span></td><td><button class="card-btn" data-act="detail" data-code="'+r.code+'">详情</button> <button class="card-btn" data-act="unbind" data-code="'+r.code+'">解绑</button></td></tr>';
+    }).join('');
+    wrap.innerHTML='<table class="card-table"><thead><tr><th>卡密</th><th>类型</th><th>状态</th><th>绑定设备</th><th>到期 / 剩余</th><th>操作</th></tr></thead><tbody>'+rows+'</tbody></table>';
+    $('pager').innerHTML='<span class="pager-info">第 '+page.page+' / '+page.pages+' 页 · 共 '+page.total+' 条</span><div class="pager-btns"><button class="btn" id="prevPage" '+(page.page<=1?'disabled':'')+'>上一页</button><button class="btn" id="nextPage" '+(page.page>=page.pages?'disabled':'')+'>下一页</button></div>';
+    var prev=$('prevPage'),next=$('nextPage');
+    if(prev)prev.addEventListener('click',function(){mPage=Math.max(1,mPage-1);renderTable();});
+    if(next)next.addEventListener('click',function(){mPage=Math.min(page.pages,mPage+1);renderTable();});
+  }
+  function detailModal(rec){
+    var shown={v:false};
+    var body=document.createElement('div');
+    var grid=document.createElement('div');grid.className='detail-grid';
+    var hist=document.createElement('div');hist.className='detail-history';
+    function draw(){
+      var codeText=shown.v?rec.code:maskCode(rec.code);
+      grid.innerHTML=
+        '<div class="detail-item"><span>卡密</span><b class="mono">'+codeText+'</b><button class="card-btn" id="toggleMask" type="button">'+(shown.v?'隐藏':'显示')+'</button></div>'+
+        '<div class="detail-item"><span>类型</span><b>'+CARD_TYPES[rec.type].label+'</b></div>'+
+        '<div class="detail-item"><span>时长</span><b>'+cardDurationText(rec.type)+'</b></div>'+
+        '<div class="detail-item"><span>状态</span>'+tagHtml(rec.status)+'</div>'+
+        '<div class="detail-item"><span>绑定设备</span><b>'+(rec.boundDevice||'未绑定')+'</b></div>'+
+        '<div class="detail-item"><span>创建时间</span><b>'+fmtTime(rec.createdAt)+'</b></div>'+
+        '<div class="detail-item"><span>使用时间</span><b>'+fmtTime(rec.activatedAt)+'</b></div>'+
+        '<div class="detail-item"><span>到期时间</span><b>'+fmtTime(rec.expiresAt)+'</b></div>'+
+        '<div class="detail-item"><span>剩余时长</span><b>'+remainingText(rec)+'</b></div>'+
+        '<div class="detail-item"><span>解绑次数</span><b>'+rec.unbindCount+'</b></div>';
+      hist.innerHTML='<div class="detail-item"><span>使用记录</span></div>'+(rec.history||[]).map(function(h){return '<div class="detail-history-line">'+fmtTime(h.at)+' · '+h.action+' · '+h.detail+'</div>';}).join('');
+      var tg=body.querySelector('#toggleMask');if(tg)tg.addEventListener('click',function(){shown.v=!shown.v;draw();});
+    }
+    body.appendChild(grid);body.appendChild(hist);draw();
+    var canUnbind=rec.boundDevice&&rec.status!=='expired'&&rec.status!=='disabled';
+    createModal({title:'卡密详情',body:body,buttons:[
+      {label:'关闭',onClick:function(btn,mask){var m=document.querySelector('.card-modal-mask:last-child');if(m)m.classList.remove('is-open');setTimeout(function(){if(m)m.remove();},240);}},
+      canUnbind?{label:'解绑该设备',kind:'warn',onClick:function(){unbindFlow(rec);}}:null
+    ].filter(Boolean)});
+  }
+  function unbindFlow(rec){
+    var reason=null;
+    if(!rec)reason='卡密不存在';
+    else if(!rec.boundDevice)reason='该卡密未绑定设备';
+    else if(rec.status==='expired')reason='卡密已过期，无需解绑';
+    else if(rec.status==='disabled')reason='卡密已禁用';
+    if(reason){toast(reason,'error');return;}
+    var m=createModal({title:'确认解绑',body:'<p>确定解除卡密 <b class="mono">'+rec.code+'</b> 与当前设备的绑定吗？解绑后卡密不会恢复为未使用，仍不可再次激活。</p>',buttons:[
+      {label:'取消',onClick:function(btn,mask){mask.classList.remove('is-open');setTimeout(function(){mask.remove();},240);}},
+      {label:'确认解绑',onClick:function(btn,mask){
+        btn.disabled=true;btn.textContent='解绑中…';
+        rec.status='unbound';rec.boundDevice=null;rec.unbindCount=(rec.unbindCount||0)+1;
+        rec.history.push({action:'unbind',at:nowIso(),detail:'解绑设备，解绑后仍不可再次使用'});
+        saveCards(mRecords);
+        mask.classList.remove('is-open');setTimeout(function(){mask.remove();},240);
+        renderStats();renderTable();toast('解绑成功，卡密仍处于已使用状态','success');
+      }}
+    ]});
+  }
+  function genBatch(){
+    var body=document.createElement('div');
+    body.innerHTML='<div class="card-field"><label>类型</label><select class="card-select" id="genType">'+Object.keys(CARD_TYPES).map(function(t){return '<option value="'+t+'">'+CARD_TYPES[t].label+'</option>';}).join('')+'</select></div><div class="card-field"><label>数量</label><input class="card-input" id="genCount" type="number" min="1" max="500" value="50"></div>';
+    createModal({title:'批量生成卡密',body:body,buttons:[
+      {label:'取消',onClick:function(btn,mask){mask.remove();}},
+      {label:'生成',onClick:function(btn,mask){
+        var type=body.querySelector('#genType').value,count=Math.max(1,Math.min(500,Number(body.querySelector('#genCount').value)||1));
+        var seen={};mRecords.forEach(function(r){seen[normalizeCard(r.code)]=1;});
+        var rng=gateRng(Date.now()%2147483647),chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',added=0,dup=0,fail=0,fresh=[];
+        for(var i=0;i<count;i++){var s='';for(var j=0;j<12;j++){s+=chars[Math.floor(rng()*chars.length)];}var code='WZAI-'+s.slice(0,4)+'-'+s.slice(4,8)+'-'+s.slice(8,12);var norm=normalizeCard(code);if(seen[norm]){dup++;continue;}seen[norm]=1;fresh.push(makeRecord(code,type,'unused',false));added++;}
+        mRecords=mRecords.concat(fresh);saveCards(mRecords);
+        mask.remove();renderStats();renderTable();toast('生成成功 '+added+' · 重复 '+dup+' · 失败 '+fail,'success');
+      }}
+    ]});
+  }
+  function importFlow(){
+    var body=document.createElement('div');
+    body.innerHTML='<div class="card-field"><label>类型</label><select class="card-select" id="impType"><option value="permanent">永久卡</option>'+Object.keys(CARD_TYPES).filter(function(t){return t!=='permanent';}).map(function(t){return '<option value="'+t+'">'+CARD_TYPES[t].label+'</option>';}).join('')+'</select></div><textarea class="card-input" id="impText" rows="6" placeholder="每行一个卡密"></textarea>';
+    createModal({title:'导入卡密',body:body,buttons:[
+      {label:'取消',onClick:function(btn,mask){mask.remove();}},
+      {label:'导入',onClick:function(btn,mask){
+        var type=body.querySelector('#impType').value,text=body.querySelector('#impText').value;
+        var res=importCards(mRecords,text,type);mRecords=res.records;mask.remove();renderStats();renderTable();
+        toast('导入成功 '+res.added+' · 重复 '+res.dup+' · 失败 '+res.fail,'success');
+      }}
+    ]});
+  }
+  function exportFlow(){
+    var text=exportCards(mRecords),blob=new Blob([text],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+    a.href=url;a.download='卡密清单.txt';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+    toast('已导出卡密清单','success');
+  }
+  function queryByCode(){
+    var code=($('filterCode').value||'').trim();mFilter.code=code;
+    mFilter.type=$('filterType').value;mFilter.status=$('filterStatus').value;mPage=1;renderTable();
+  }
+  ['filterType','filterStatus'].forEach(function(id){var el=$(id);Object.keys(CARD_TYPES).forEach(function(t){var o=document.createElement('option');o.value=t;o.textContent=CARD_TYPES[t].label;el.appendChild(o);});});
+  Object.keys(CARD_STATUS).forEach(function(st){var o=document.createElement('option');o.value=st;o.textContent=CARD_STATUS[st];$('filterStatus').appendChild(o);});
+  $('manageBtn').addEventListener('click',openManage);
+  $('manageClose').addEventListener('click',closeManage);
+  $('manageRetry').addEventListener('click',openManage);
+  $('btnQuery').addEventListener('click',queryByCode);
+  $('filterCode').addEventListener('keydown',function(e){if(e.key==='Enter')queryByCode();});
+  $('filterType').addEventListener('change',queryByCode);
+  $('filterStatus').addEventListener('change',queryByCode);
+  $('btnUnbindOpen').addEventListener('click',function(){
+    var body=document.createElement('div');body.innerHTML='<div class="card-field"><label>卡密</label><input class="card-input" id="unbindCode" type="text" autocomplete="off" spellcheck="false" placeholder="WZAI-XXXX-XXXX-XXXX"></div>';
+    createModal({title:'解绑卡密',body:body,buttons:[
+      {label:'取消',onClick:function(btn,mask){mask.remove();}},
+      {label:'查询并解绑',onClick:function(btn,mask){
+        var rec=findRecord(mRecords,body.querySelector('#unbindCode').value);
+        if(!rec){toast('卡密不存在，请核对后重试','error');return;}
+        mask.remove();detailModal(rec);setTimeout(function(){var r2=findRecord(mRecords,rec.code);if(r2)unbindFlow(r2);},60);
+      }}
+    ]});
+  });
+  $('btnGenBatch').addEventListener('click',genBatch);
+  $('btnImport').addEventListener('click',importFlow);
+  $('btnExport').addEventListener('click',exportFlow);
+  $('tableWrap').addEventListener('click',function(e){
+    var btn=e.target.closest('button[data-code]');if(!btn)return;
+    var rec=findRecord(mRecords,btn.getAttribute('data-code'));if(!rec)return;
+    if(btn.getAttribute('data-act')==='detail')detailModal(rec);else unbindFlow(rec);
+  });
 
   /* ---------- 初始化 ---------- */
   syncWebEngineButtons();setEngine(state.engine);applyTheme();renderFilters();render();
