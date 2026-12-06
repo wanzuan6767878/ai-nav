@@ -1450,7 +1450,20 @@ SOFTWARE.
   /* ---------- 卡密激活门禁 ---------- */
   /* ================= 卡密数据服务（本地持久化 + 模拟异步加载） ================= */
   var DB_KEY='wz_ai_nav_card_db',DEVICE_KEY='wz_ai_nav_device';
+  var SITE_VERSION='20261207.1',SITE_VERSION_KEY='wz_ai_nav_site_version';
   var CARD_APP_VERSION='v2.0 · 3500 卡密';
+  var KEEP_KEYS=[DB_KEY,DEVICE_KEY,'wz_ai_nav_trial_start','wz_ai_nav_activated','wz_ai_nav_card','wz_ai_nav_used',FAV_KEY,THEME_KEY,'wz_ai_nav_search_engine','wz_ai_nav_web_engine'];
+  var siteUpdated=false;
+  function checkFreshCache(){
+    var last=storage.get(SITE_VERSION_KEY,null);
+    if(last===SITE_VERSION)return;
+    for(var i=localStorage.length-1;i>=0;i--){
+      var k=localStorage.key(i);
+      if(k&&KEEP_KEYS.indexOf(k)<0&&k!==SITE_VERSION_KEY)localStorage.removeItem(k);
+    }
+    storage.set(SITE_VERSION_KEY,SITE_VERSION);
+    siteUpdated=last!==null;
+  }
   var CARD_TYPES={
     hour:{label:'时卡',ms:3600*1000},
     day:{label:'天卡',ms:24*3600*1000},
@@ -1649,7 +1662,15 @@ SOFTWARE.
     $('gateBannerOpen').addEventListener('click',function(){gateBanner.classList.add('is-hidden');gateBanner.hidden=true;gateEl.classList.remove('is-hidden');});
     gateRender();
   }
-  loadCards().then(function(db){gateRecords=db;initGate();}).catch(function(){showGateError('网络异常，请检查网络后重试');});
+  checkFreshCache();
+  function reloadWithVersion(){
+    var url=new URL(location.href);url.searchParams.set('v',SITE_VERSION);
+    setTimeout(function(){location.replace(url.toString());},600);
+  }
+  loadCards().then(function(db){
+    gateRecords=db;initGate();
+    if(siteUpdated){toast('已更新到最新版，本地缓存已自动刷新');reloadWithVersion();}
+  }).catch(function(){showGateError('网络异常，请检查网络后重试');});
 
   /* ================= 卡密管理面板 ================= */
   var mRecords=[],mPage=1,mSize=10,mFilter={code:'',type:'',status:''};
