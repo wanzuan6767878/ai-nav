@@ -487,6 +487,40 @@ html[data-theme="dark"] .filter-btn[aria-pressed="true"]{background:rgba(73,91,1
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
   .orb{animation:none}
 }
+
+/* ===== 卡密激活门禁 · iOS 液态玻璃 ===== */
+.gate{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;padding:22px;
+  background:linear-gradient(160deg,rgba(120,160,220,.22),rgba(20,30,50,.34));
+  backdrop-filter:blur(26px) saturate(180%);-webkit-backdrop-filter:blur(26px) saturate(180%)}
+.gate.is-hidden{display:none}
+.gate-panel{width:100%;max-width:380px;padding:28px 24px 24px;border:1px solid var(--hairline);border-radius:30px;
+  background:var(--glass-strong);box-shadow:var(--shadow-float);
+  backdrop-filter:blur(42px) saturate(190%);-webkit-backdrop-filter:blur(42px) saturate(190%);
+  display:flex;flex-direction:column;gap:15px;text-align:center}
+.gate-mark{width:46px;height:46px;margin:0 auto;display:flex;align-items:center;justify-content:center;border-radius:16px;
+  background:var(--accent-soft);color:var(--accent)}
+.gate-mark svg{width:24px;height:24px}
+.gate-panel h2{font-size:19px;font-weight:700;color:var(--text);margin:0}
+.gate-desc{font-size:12.5px;line-height:1.6;color:var(--text-2);margin:0}
+.gate-timer{display:flex;align-items:baseline;justify-content:center;gap:6px;font-size:13px;color:var(--text-2)}
+.gate-timer span{font-variant-numeric:tabular-nums;font-size:22px;font-weight:700;color:var(--accent);letter-spacing:.5px}
+.gate-form{display:flex;flex-direction:column;gap:11px}
+.gate-card-input{width:100%;min-height:46px;padding:0 15px;border:1px solid var(--hairline);border-radius:15px;
+  background:var(--glass);color:var(--text);font-size:14px;letter-spacing:1.2px;text-align:center;
+  font-family:var(--mono);outline:none;transition:border-color .18s,box-shadow .18s}
+.gate-card-input:focus{border-color:color-mix(in srgb,var(--accent) 32%,var(--hairline));box-shadow:0 0 0 4px var(--accent-soft)}
+.gate-card-input::placeholder{color:var(--text-3);letter-spacing:.5px}
+.gate-error{margin:0;font-size:12px;color:#d64545;min-height:14px}
+.gate-panel .btn.primary{width:100%;min-height:46px}
+.gate-trial{width:100%;min-height:42px}
+.gate-banner{position:fixed;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:900;
+  display:flex;align-items:center;gap:10px;padding:9px 14px;border:1px solid var(--hairline);border-radius:999px;
+  background:var(--glass-strong);box-shadow:var(--shadow-sm);backdrop-filter:blur(24px) saturate(170%);-webkit-backdrop-filter:blur(24px) saturate(170%);
+  font-size:12px;color:var(--text-2)}
+.gate-banner.is-hidden{display:none}
+.gate-banner b{font-variant-numeric:tabular-nums;color:var(--accent);font-weight:700}
+.gate-banner button{border:0;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:5px 12px;font-size:12px;font-weight:620;cursor:pointer}
+@media (max-width:480px){.gate{padding:16px}.gate-panel{border-radius:26px;padding:24px 20px 20px}}
 </style>
 </head>
 <body>
@@ -629,6 +663,25 @@ html[data-theme="dark"] .filter-btn[aria-pressed="true"]{background:rgba(73,91,1
     </div>
     <p class="privacy">隐私说明：收藏、外观与搜索引擎偏好只保存在当前浏览器。AI 搜索词仅在你主动提交后发送给所选搜索引擎；本页不搜集搜索记录，也不提供搜索结果代理。本地双击打开时只向目标站传递文件名，不会发送完整本地路径。首次使用某个 AI 平台时，请先在该平台完成登录。</p>
   </section>
+</div>
+
+<!-- 卡密激活门禁 -->
+<div class="gate" id="gate" role="dialog" aria-modal="true" aria-label="激活验证">
+  <section class="gate-panel">
+    <span class="gate-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2c.7 4.9 3.9 8.1 8.8 8.8-4.9.7-8.1 3.9-8.8 8.8-.7-4.9-3.9-8.1-8.8-8.8 4.9-.7 8.1-3.9 8.8-8.8Z"></path></svg></span>
+    <h2 id="gateTitle">激活后使用</h2>
+    <p class="gate-desc" id="gateDesc">输入卡密解锁全部功能；未激活状态可免费试用 10 分钟。</p>
+    <div class="gate-timer" id="gateTimer" hidden>试用剩余 <span id="gateLeft">10:00</span></div>
+    <form class="gate-form" id="gateForm" novalidate="">
+      <input class="gate-card-input" id="gateCard" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="WZAI-XXXX-XXXX-XXXX" aria-label="卡密">
+      <button class="btn primary" id="gateSubmit" type="submit">立即激活</button>
+    </form>
+    <p class="gate-error" id="gateError" hidden=""></p>
+    <button class="btn gate-trial" id="gateTrial" type="button">继续试用 10 分钟</button>
+  </section>
+</div>
+<div class="gate-banner" id="gateBanner" hidden="">
+  <span>试用剩余</span><b id="gateBannerLeft">10:00</b><button type="button" id="gateBannerOpen">激活</button>
 </div>
 
 <script>
@@ -1259,6 +1312,72 @@ SOFTWARE.
   try{
     if(/dse-nav=/.test(location.hash)||window.name.indexOf('__dse_nav')>=0) $('originStep').hidden=false;
   }catch(e){}
+
+  /* ---------- 卡密激活门禁 ---------- */
+  var GATE_TRIAL_KEY='wz_ai_nav_trial_start',GATE_ACTIVE_KEY='wz_ai_nav_activated',GATE_CARD_KEY='wz_ai_nav_card',GATE_USED_KEY='wz_ai_nav_used';
+  var GATE_TRIAL_MS=10*60*1000;
+  function gateRng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;var t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+  function buildCardPool(){var r=gateRng(20261206),chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',pool=[];for(var i=0;i<500;i++){var s='';for(var j=0;j<12;j++){s+=chars[Math.floor(r()*chars.length)];}pool.push('WZAI-'+s.slice(0,4)+'-'+s.slice(4,8)+'-'+s.slice(8,12));}return pool;}
+  var CARD_POOL=buildCardPool();
+  var CARD_SET={};CARD_POOL.forEach(function(c){CARD_SET[normalizeCard(c)]=1;});
+  function normalizeCard(v){return String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'');}
+  function usedCards(){return storage.parse(GATE_USED_KEY,[]);}
+  function gateStatus(){
+    if(storage.get(GATE_ACTIVE_KEY,'')==='1')return 'active';
+    var start=Number(storage.get(GATE_TRIAL_KEY,''));
+    if(!start||isNaN(start)){start=Date.now();storage.set(GATE_TRIAL_KEY,String(start));}
+    return (GATE_TRIAL_MS-(Date.now()-start))>0?'trial':'locked';
+  }
+  function fmtLeft(ms){var s=Math.max(0,Math.ceil(ms/1000)),m=Math.floor(s/60),sec=s%60;return (m<10?'0':'')+m+':'+(sec<10?'0':'')+sec;}
+  var gateEl=$('gate'),gateBanner=$('gateBanner'),gateCard=$('gateCard'),gateError=$('gateError'),
+      gateTimer=$('gateTimer'),gateLeft=$('gateLeft'),gateBannerLeft=$('gateBannerLeft'),
+      gateTrial=$('gateTrial'),gateTitle=$('gateTitle'),gateDesc=$('gateDesc');
+  var gateTimerId=null;
+  function gateLockBackground(on){
+    [shellEl,dockEl].forEach(function(el){if(!el)return;try{el.inert=on;}catch(e){}if(on)el.setAttribute('inert','');else el.removeAttribute('inert');});
+    document.body.style.overflow=on?'hidden':'';
+  }
+  function stopGateClock(){if(gateTimerId){clearInterval(gateTimerId);gateTimerId=null;}}
+  function gateRender(){
+    var st=gateStatus();
+    if(st==='active'){gateEl.classList.add('is-hidden');gateBanner.classList.add('is-hidden');gateBanner.hidden=true;gateLockBackground(false);stopGateClock();return;}
+    var left=GATE_TRIAL_MS-(Date.now()-Number(storage.get(GATE_TRIAL_KEY,'')));
+    gateLeft.textContent=fmtLeft(left);gateBannerLeft.textContent=fmtLeft(left);
+    if(st==='locked'){
+      gateTitle.textContent='试用已结束';
+      gateDesc.textContent='输入卡密即可继续使用；激活记录保存在当前浏览器。';
+      gateTimer.hidden=true;gateTrial.hidden=true;
+      gateEl.classList.remove('is-hidden');gateBanner.classList.add('is-hidden');gateBanner.hidden=true;gateLockBackground(true);
+    }else{
+      gateTitle.textContent='欢迎试用';
+      gateDesc.textContent='本次可免费试用 10 分钟；到期后需输入卡密激活。';
+      gateTimer.hidden=false;gateTrial.hidden=false;
+      gateEl.classList.remove('is-hidden');gateLockBackground(false);
+    }
+    stopGateClock();
+    gateTimerId=setInterval(function(){
+      var cur=gateStatus();
+      if(cur==='active'){gateRender();return;}
+      var rem=GATE_TRIAL_MS-(Date.now()-Number(storage.get(GATE_TRIAL_KEY,'')));
+      gateLeft.textContent=fmtLeft(rem);gateBannerLeft.textContent=fmtLeft(rem);
+      if(cur==='locked')gateRender();
+    },1000);
+  }
+  function showGateError(msg){gateError.textContent=msg;gateError.hidden=false;}
+  $('gateForm').addEventListener('submit',function(e){
+    e.preventDefault();
+    var raw=normalizeCard(gateCard.value);
+    if(!raw){showGateError('请输入卡密');return;}
+    if(!CARD_SET[raw]){showGateError('卡密无效，请核对后重试');return;}
+    var used=usedCards();
+    if(used.indexOf(raw)>=0){showGateError('该卡密已在本机使用过');return;}
+    used.push(raw);storage.set(GATE_USED_KEY,JSON.stringify(used));
+    storage.set(GATE_ACTIVE_KEY,'1');storage.set(GATE_CARD_KEY,raw);
+    gateError.hidden=true;gateRender();
+  });
+  gateTrial.addEventListener('click',function(){gateEl.classList.add('is-hidden');gateBanner.classList.remove('is-hidden');gateBanner.hidden=false;gateLockBackground(false);});
+  $('gateBannerOpen').addEventListener('click',function(){gateBanner.classList.add('is-hidden');gateBanner.hidden=true;gateEl.classList.remove('is-hidden');});
+  gateRender();
 
   /* ---------- 初始化 ---------- */
   syncWebEngineButtons();setEngine(state.engine);applyTheme();renderFilters();render();
