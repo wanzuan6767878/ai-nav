@@ -793,6 +793,7 @@ textarea.card-input{min-height:120px;padding:10px 12px;resize:vertical;line-heig
         <h2 class="card-modal-title">卡密管理</h2>
         <p class="card-modal-sub" id="manageSub">本机本地持久化 · 刷新不丢失状态</p>
       </div>
+      <button class="card-btn" id="adminToggle" type="button">站长入口</button>
       <button class="card-modal-close" id="manageClose" type="button" aria-label="关闭">×</button>
     </header>
     <div class="card-modal-body" id="manageBody">
@@ -804,19 +805,20 @@ textarea.card-input{min-height:120px;padding:10px 12px;resize:vertical;line-heig
         <button class="card-btn" id="manageRetry" type="button">重试</button>
       </div>
       <div id="managePanel" hidden>
-        <div class="stat-row" id="statRow"></div>
+        <div class="stat-row" id="statRow" data-admin-only></div>
         <div class="card-toolbar">
-          <input class="card-input" id="filterCode" type="text" autocomplete="off" spellcheck="false" placeholder="按卡密搜索">
-          <select class="card-select" id="filterType"><option value="">全部类型</option></select>
-          <select class="card-select" id="filterStatus"><option value="">全部状态</option></select>
-          <button class="card-btn" id="btnQuery" type="button">查询</button>
-          <button class="card-btn" id="btnUnbindOpen" type="button">解绑卡密</button>
-          <button class="card-btn" id="btnGenBatch" type="button">批量生成</button>
-          <button class="card-btn" id="btnImport" type="button">导入</button>
-          <button class="card-btn" id="btnExport" type="button">导出</button>
+          <input class="card-input" id="filterCode" type="text" data-admin-only autocomplete="off" spellcheck="false" placeholder="按卡密搜索">
+          <select class="card-select" id="filterType" data-admin-only><option value="">全部类型</option></select>
+          <select class="card-select" id="filterStatus" data-admin-only><option value="">全部状态</option></select>
+          <button class="card-btn" id="btnQuery" type="button" data-admin-only>查询</button>
+          <button class="card-btn" id="btnUnbindOpen" type="button" data-admin-only>解绑卡密</button>
+          <button class="card-btn" id="btnGenBatch" type="button" data-admin-only>批量生成</button>
+          <button class="card-btn" id="btnImport" type="button" data-admin-only>导入</button>
+          <button class="card-btn" id="btnExport" type="button" data-admin-only>导出</button>
         </div>
-        <div class="card-table-wrap" id="tableWrap"></div>
-        <div class="card-pager" id="pager"></div>
+        <div class="card-table-wrap" id="myCardWrap" hidden></div>
+        <div class="card-table-wrap" id="tableWrap" data-admin-only></div>
+        <div class="card-pager" id="pager" data-admin-only></div>
       </div>
     </div>
   </div>
@@ -1459,8 +1461,9 @@ SOFTWARE.
   /* ---------- 卡密激活门禁 ---------- */
   /* ================= 卡密数据服务（本地持久化 + 模拟异步加载） ================= */
   var DB_KEY='wz_ai_nav_card_db',DEVICE_KEY='wz_ai_nav_device';
-  var SITE_VERSION='20261207.3',SITE_VERSION_KEY='wz_ai_nav_site_version';
+  var SITE_VERSION='20261207.4',SITE_VERSION_KEY='wz_ai_nav_site_version';
   var CARD_APP_VERSION='v2.0 · 3500 卡密';
+  var ADMIN_PASS='wz2026admin',ADMIN_KEY='wz_ai_nav_admin';
   var KEEP_KEYS=[DB_KEY,DEVICE_KEY,'wz_ai_nav_trial_start','wz_ai_nav_activated','wz_ai_nav_card','wz_ai_nav_used',FAV_KEY,THEME_KEY,'wz_ai_nav_search_engine','wz_ai_nav_web_engine'];
   var siteUpdated=false;
   function checkFreshCache(){
@@ -1683,6 +1686,7 @@ SOFTWARE.
 
   /* ================= 卡密管理面板 ================= */
   var mRecords=[],mPage=1,mSize=10,mFilter={code:'',type:'',status:''};
+  var isAdmin=storage.get(ADMIN_KEY,'')==='1';
   var mMask=$('manageMask'),mLoading=$('manageLoading'),mError=$('manageError'),mPanel=$('managePanel');
   function fmtTime(iso){if(!iso)return '—';var d=new Date(iso);return d.toLocaleString('zh-CN',{hour12:false});}
   function maskCode(code){return code.slice(0,8)+'****-****';}
@@ -1716,9 +1720,33 @@ SOFTWARE.
   }
   function mShowLoading(){mLoading.hidden=false;mError.hidden=true;mPanel.hidden=true;}
   function mShowError(){mLoading.hidden=true;mPanel.hidden=true;mError.hidden=false;}
-  function mShowPanel(){mLoading.hidden=true;mError.hidden=true;mPanel.hidden=false;renderStats();renderTable();}
+  function applyAdminUI(){
+    var admin=isAdmin;
+    document.querySelectorAll('[data-admin-only]').forEach(function(el){el.hidden=!admin;});
+    $('adminToggle').textContent=admin?'退出后台':'站长入口';
+    $('myCardWrap').hidden=admin;
+  }
+  function renderMyCard(){
+    var wrap=$('myCardWrap');
+    var activeCode=storage.get(GATE_CARD_KEY,'');
+    var rec=activeCode?findRecord(mRecords,activeCode):null;
+    if(!rec){
+      wrap.innerHTML='<div class="card-empty">当前未激活卡密，激活后可在此查看本机卡密状态。</div>';
+      return;
+    }
+    var rows=[
+      ['卡密',maskCode(rec.code)],
+      ['类型',CARD_TYPES[rec.type].label],
+      ['状态',CARD_STATUS[rec.status]],
+      ['绑定设备',rec.boundDevice||'未绑定'],
+      ['到期 / 剩余',(rec.expiresAt?fmtTime(rec.expiresAt):'永久')+' · 剩余 '+remainingText(rec)]
+    ];
+    wrap.innerHTML='<table class="card-table"><tbody>'+rows.map(function(r){return '<tr><td>'+r[0]+'</td><td class="mono">'+r[1]+'</td></tr>';}).join('')+'</tbody></table>';
+  }
+  function mShowPanel(){mLoading.hidden=true;mError.hidden=true;mPanel.hidden=false;if(isAdmin){renderStats();renderTable();}else{renderMyCard();}}
   function openManage(){
     mMask.hidden=false;requestAnimationFrame(function(){mMask.classList.add('is-open');});
+    applyAdminUI();
     mShowLoading();
     loadCards().then(function(db){mRecords=db;mPage=1;mShowPanel();}).catch(function(){mShowError();});
   }
@@ -1838,6 +1866,23 @@ SOFTWARE.
   Object.keys(CARD_STATUS).forEach(function(st){var o=document.createElement('option');o.value=st;o.textContent=CARD_STATUS[st];$('filterStatus').appendChild(o);});
   $('manageBtn').addEventListener('click',openManage);
   $('gateManage').addEventListener('click',openManage);
+  $('adminToggle').addEventListener('click',function(){
+    if(isAdmin){
+      storage.set(ADMIN_KEY,'');isAdmin=false;applyAdminUI();renderMyCard();toast('已退出后台');
+      return;
+    }
+    var body=document.createElement('div');
+    body.innerHTML='<div class="card-field"><label>站长口令</label><input class="card-input" id="adminPass" type="password" autocomplete="off" spellcheck="false" placeholder="输入站长口令"></div>';
+    createModal({title:'站长入口',body:body,buttons:[
+      {label:'取消',onClick:function(btn,mask){mask.remove();}},
+      {label:'进入',onClick:function(btn,mask){
+        var v=body.querySelector('#adminPass').value.trim();
+        if(v!==ADMIN_PASS){toast('口令错误','error');return;}
+        storage.set(ADMIN_KEY,'1');isAdmin=true;mask.remove();applyAdminUI();mPage=1;mShowPanel();
+        toast('已进入后台','success');
+      }}
+    ]});
+  });
   $('manageClose').addEventListener('click',closeManage);
   $('manageRetry').addEventListener('click',openManage);
   $('btnQuery').addEventListener('click',queryByCode);
