@@ -575,6 +575,26 @@ html[data-accent="orange"]{--accent:#d9701a;--accent-press:#b85d12;--accent-butt
 .btn.is-loading::after{content:"";display:inline-block;width:13px;height:13px;margin-left:7px;border:2px solid currentColor;border-top-color:transparent;border-radius:50%;animation:spin .7s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 
+/* iOS 黑白风格跳转确认框 */
+.ios-confirm-mask{position:fixed;inset:0;z-index:1200;background:rgba(0,0,0,.34);display:flex;align-items:center;justify-content:center;padding:30px;opacity:0;transition:opacity .22s ease}
+.ios-confirm-mask.is-open{opacity:1}
+.ios-confirm{width:100%;max-width:318px;border-radius:18px;overflow:hidden;background:#ffffff;box-shadow:0 24px 70px rgba(0,0,0,.28);transform:scale(.94);opacity:0;transition:transform .24s cubic-bezier(.32,.72,.4,1),opacity .22s ease}
+.ios-confirm-mask.is-open .ios-confirm{transform:none;opacity:1}
+.ios-confirm-title{padding:22px 20px 8px;font-size:16px;font-weight:600;text-align:center;color:#111111;line-height:1.35}
+.ios-confirm-msg{padding:0 20px 20px;font-size:13px;text-align:center;color:#6b6b6b;line-height:1.5}
+.ios-confirm-actions{display:flex;border-top:1px solid rgba(0,0,0,.12)}
+.ios-confirm-btn{flex:1;min-height:48px;border:0;background:transparent;font-family:inherit;font-size:16px;color:#111111;cursor:pointer;transition:background .15s ease}
+.ios-confirm-btn+.ios-confirm-btn{border-left:1px solid rgba(0,0,0,.12)}
+.ios-confirm-btn:active{background:rgba(0,0,0,.06)}
+.ios-confirm-btn.is-confirm{font-weight:600}
+html[data-theme="dark"] .ios-confirm{background:#1c1c1e;box-shadow:0 24px 70px rgba(0,0,0,.5)}
+html[data-theme="dark"] .ios-confirm-title{color:#f2f2f7}
+html[data-theme="dark"] .ios-confirm-msg{color:#98989f}
+html[data-theme="dark"] .ios-confirm-actions{border-top:1px solid rgba(255,255,255,.14)}
+html[data-theme="dark"] .ios-confirm-btn{color:#f2f2f7}
+html[data-theme="dark"] .ios-confirm-btn+.ios-confirm-btn{border-left:1px solid rgba(255,255,255,.14)}
+html[data-theme="dark"] .ios-confirm-btn:active{background:rgba(255,255,255,.10)}
+
 .stat-row{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:4px 0 16px}
 .stat-card{border:1px solid var(--line);border-radius:18px;background:var(--card);padding:13px 14px;box-shadow:var(--shadow-card)}
 .stat-card .stat-num{font-size:21px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--text)}
@@ -1278,11 +1298,19 @@ SOFTWARE.
     var link=e.target.closest('[data-open-site]');
     if(!link)return;
     var id=link.getAttribute('data-open-site');
-    /* 中键走程序化开窗；左键只写来源记录，然后放行原生 <a> 导航，
-       避免在关闭多窗口的 WebView 里被 preventDefault 切断后两头落空。 */
+    /* 中键走程序化开窗；左键先弹 iOS 确认框，确认后再打开站点。 */
     if(e.button===1){interceptSiteOpen(e,id);return;}
     if(e.button!==0||e.altKey)return;
-    recordOrigin(id);
+    var site=recordOrigin(id);
+    if(!site)return;
+    e.preventDefault();
+    openConfirmDialog({
+      title:'打开 '+site.name,
+      message:'确认是否打开 '+site.name+'？',
+      confirmText:'打开',
+      cancelText:'取消',
+      onConfirm:function(){openExternal(site.url);}
+    });
   }
 
   /* ---------- 打开站点：来源记录写入本地存储，统一走开窗兜底链 ---------- */
@@ -1394,7 +1422,13 @@ SOFTWARE.
     var navId='n'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
     var rec={id:navId,fromSite:'ai-nav',fromName:'玩转 AI 导航',fromUrl:originUrl(),toKey:site.id,toName:site.name,toUrl:site.url,ts:Date.now(),loop:0};
     try{storage.set('wz_ai_nav_origin_v1',JSON.stringify(rec));storage.set('wz_nav_origin_v1',JSON.stringify(rec));}catch(err){}
-    openExternal(queryUrl(site,query));
+    openConfirmDialog({
+      title:'打开 '+site.name,
+      message:'确认是否打开 '+site.name+'？',
+      confirmText:'打开',
+      cancelText:'取消',
+      onConfirm:function(){openExternal(queryUrl(site,query));}
+    });
   }
   function submitAISearch(){
     hideSuggestions();render();
@@ -1487,7 +1521,14 @@ SOFTWARE.
   function openFromSuggestion(site){
     hideSuggestions();
     var siteRec=recordOrigin(site.id);
-    if(siteRec) openExternal(siteRec.url);
+    if(!siteRec)return;
+    openConfirmDialog({
+      title:'打开 '+siteRec.name,
+      message:'确认是否打开 '+siteRec.name+'？',
+      confirmText:'打开',
+      cancelText:'取消',
+      onConfirm:function(){openExternal(siteRec.url);}
+    });
   }
 
   document.querySelectorAll('[data-query]').forEach(function(b){
@@ -1627,7 +1668,7 @@ SOFTWARE.
   /* ---------- 卡密激活门禁 ---------- */
   /* ================= 卡密数据服务（本地持久化 + 模拟异步加载） ================= */
   var DB_KEY='wz_ai_nav_card_db',DEVICE_KEY='wz_ai_nav_device';
-  var SITE_VERSION='20261208.8',SITE_VERSION_KEY='wz_ai_nav_site_version';
+  var SITE_VERSION='20261208.9',SITE_VERSION_KEY='wz_ai_nav_site_version';
   var CARD_APP_VERSION='v2.0 · 3500 卡密';
   var ADMIN_PASS='wz2026admin',ADMIN_KEY='wz_ai_nav_admin';
   var KEEP_KEYS=[DB_KEY,DEVICE_KEY,'wz_ai_nav_trial_start','wz_ai_nav_activated','wz_ai_nav_card','wz_ai_nav_used',FAV_KEY,THEME_KEY,'wz_ai_nav_search_engine','wz_ai_nav_web_engine',HISTORY_KEY,FAV_MAX_KEY,DENSITY_KEY,ACCENT_KEY];
@@ -1883,6 +1924,25 @@ SOFTWARE.
   function toast(msg,type){
     var t=document.createElement('div');t.className='card-toast'+(type?' '+type:'');t.textContent=msg;document.body.appendChild(t);
     requestAnimationFrame(function(){t.classList.add('show');});setTimeout(function(){t.remove();},2200);
+  }
+  function openConfirmDialog(opts){
+    var mask=document.createElement('div');mask.className='ios-confirm-mask';
+    var box=document.createElement('div');box.className='ios-confirm';
+    var title=document.createElement('div');title.className='ios-confirm-title';title.textContent=opts.title||'提示';
+    var msg=document.createElement('div');msg.className='ios-confirm-msg';msg.textContent=opts.message||'';
+    var actions=document.createElement('div');actions.className='ios-confirm-actions';
+    var cancel=document.createElement('button');cancel.type='button';cancel.className='ios-confirm-btn';cancel.textContent=opts.cancelText||'取消';
+    var confirm=document.createElement('button');confirm.type='button';confirm.className='ios-confirm-btn is-confirm';confirm.textContent=opts.confirmText||'打开';
+    actions.appendChild(cancel);actions.appendChild(confirm);
+    box.appendChild(title);box.appendChild(msg);box.appendChild(actions);mask.appendChild(box);
+    document.body.appendChild(mask);
+    requestAnimationFrame(function(){mask.classList.add('is-open');});
+    var closed=false;
+    function destroy(){if(closed)return;closed=true;mask.classList.remove('is-open');setTimeout(function(){mask.remove();},220);}
+    cancel.addEventListener('click',function(){destroy();if(opts.onCancel)opts.onCancel();});
+    confirm.addEventListener('click',function(){destroy();if(opts.onConfirm)opts.onConfirm();});
+    mask.addEventListener('click',function(e){if(e.target===mask){destroy();if(opts.onCancel)opts.onCancel();}});
+    return {destroy:destroy};
   }
   function mShowLoading(){mLoading.hidden=false;mError.hidden=true;mPanel.hidden=true;}
   function mShowError(){mLoading.hidden=true;mPanel.hidden=true;mError.hidden=false;}
