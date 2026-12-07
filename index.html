@@ -968,6 +968,13 @@ SOFTWARE.
   };
   var themeMode=storage.get(THEME_KEY,'auto');
   if(['light','dark','auto'].indexOf(themeMode)<0) themeMode='auto';
+  /* 打包成手机应用（WebView 壳）时，系统默认关闭多窗口，target=_blank 的链接会被整体忽略；
+     这类环境改为同窗口普通导航，交给 WebViewClient 的链接拦截处理，保证链接能跳出去。 */
+  var rawUA=navigator.userAgent||'';
+  var isAppShell=/wv\)|WebView|webview|web.?to.?app|appwebview|mosbrowser|android.*build\//i.test(rawUA);
+  var isTouchNarrow=('ontouchstart'in window||navigator.maxTouchPoints>0)&&window.matchMedia('(max-width:760px)').matches;
+  var shellMode=isAppShell||isTouchNarrow;
+  var linkTarget=shellMode?'_self':'_blank';
   var mq=window.matchMedia('(prefers-color-scheme:dark)');
   var toastTimer=null;
 
@@ -1074,7 +1081,7 @@ SOFTWARE.
     var tags=String(s.note||'').split('·').map(function(t){t=t.trim();return t?'<span class="tag">'+esc(t)+'</span>':'';}).join('');
     return '<article class="app-card'+(fav?' is-fav':'')+'" draggable="true" data-id="'+esc(s.id)+'" style="--brand:'+esc(s.c)+';--i:'+Number(index||0)+'">'
       +'<div class="app-top"><span class="app-icon">'+iconHTML(s)+'</span>'+badgeHTML(s)+'</div>'
-      +'<h3 class="app-name"><a class="card-link" href="'+esc(s.url)+'" target="_blank" rel="noopener noreferrer" data-open-site="'+esc(s.id)+'">'+esc(s.name)+'</a></h3>'
+      +'<h3 class="app-name"><a class="card-link" href="'+esc(s.url)+'" target="'+linkTarget+'" rel="'+(shellMode?'':'noopener noreferrer')+'" data-open-site="'+esc(s.id)+'">'+esc(s.name)+'</a></h3>'
       +'<div class="app-host">'+esc(host(s.url))+'</div>'
       +'<div class="tag-row">'+tags+'</div>'
       +'<div class="app-foot">'
@@ -1269,7 +1276,13 @@ SOFTWARE.
       return;
     }
     var link=e.target.closest('[data-open-site]');
-    if(link) interceptSiteOpen(e,link.getAttribute('data-open-site'));
+    if(!link)return;
+    var id=link.getAttribute('data-open-site');
+    /* 中键走程序化开窗；左键只写来源记录，然后放行原生 <a> 导航，
+       避免在关闭多窗口的 WebView 里被 preventDefault 切断后两头落空。 */
+    if(e.button===1){interceptSiteOpen(e,id);return;}
+    if(e.button!==0||e.altKey)return;
+    recordOrigin(id);
   }
 
   /* ---------- 打开站点：来源记录写入本地存储，统一走开窗兜底链 ---------- */
@@ -1297,18 +1310,18 @@ SOFTWARE.
     return 'file:///'+name;
   }
   function openExternal(url){
-    /* window.open 优先；被拦截再临时链接点击；最后当前页跳转兜底，保证不会原地卡住。 */
+    /* window.open 优先；被拦截再临时链接点击；最后当前页导航兜底，保证不会原地卡住。 */
     var opened=null;
-    try{opened=window.open(url,'_blank');}catch(err){opened=null;}
+    try{opened=window.open(url,linkTarget);}catch(err){opened=null;}
     if(opened)return;
     try{
       var a=document.createElement('a');
-      a.href=url;a.target='_blank';a.rel='noopener noreferrer';
+      a.href=url;a.target=linkTarget;if(!shellMode)a.rel='noopener noreferrer';
       document.body.appendChild(a);a.click();
       setTimeout(function(){a.remove();},0);
       return;
     }catch(err){}
-    location.href=url;
+    try{location.replace(url);}catch(err){location.href=url;}
   }
   function interceptSiteOpen(e,id){
     if(e.defaultPrevented)return;
@@ -1473,8 +1486,8 @@ SOFTWARE.
   function hideSuggestions(){suggestions.hidden=true;q.setAttribute('aria-expanded','false');q.removeAttribute('aria-activedescendant');state.suggestionIndex=-1;}
   function openFromSuggestion(site){
     hideSuggestions();
-    var fake={defaultPrevented:false,button:0,metaKey:false,ctrlKey:false,shiftKey:false,altKey:false,preventDefault:function(){this.defaultPrevented=true;}};
-    interceptSiteOpen(fake,site.id);
+    var siteRec=recordOrigin(site.id);
+    if(siteRec) openExternal(siteRec.url);
   }
 
   document.querySelectorAll('[data-query]').forEach(function(b){
@@ -1614,7 +1627,7 @@ SOFTWARE.
   /* ---------- 卡密激活门禁 ---------- */
   /* ================= 卡密数据服务（本地持久化 + 模拟异步加载） ================= */
   var DB_KEY='wz_ai_nav_card_db',DEVICE_KEY='wz_ai_nav_device';
-  var SITE_VERSION='20261207.7',SITE_VERSION_KEY='wz_ai_nav_site_version';
+  var SITE_VERSION='20261208.8',SITE_VERSION_KEY='wz_ai_nav_site_version';
   var CARD_APP_VERSION='v2.0 · 3500 卡密';
   var ADMIN_PASS='wz2026admin',ADMIN_KEY='wz_ai_nav_admin';
   var KEEP_KEYS=[DB_KEY,DEVICE_KEY,'wz_ai_nav_trial_start','wz_ai_nav_activated','wz_ai_nav_card','wz_ai_nav_used',FAV_KEY,THEME_KEY,'wz_ai_nav_search_engine','wz_ai_nav_web_engine',HISTORY_KEY,FAV_MAX_KEY,DENSITY_KEY,ACCENT_KEY];
