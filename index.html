@@ -275,6 +275,19 @@ html[data-theme="dark"] .filter-btn[aria-pressed="true"]{background:rgba(73,91,1
 .app-icon{width:48px;height:48px;flex:none;display:grid;place-items:center;border-radius:15px;background:#fff;box-shadow:0 6px 16px rgba(22,43,74,.09),inset 0 0 0 1px rgba(20,40,70,.045)}
 .app-icon img{width:31px;height:31px;pointer-events:none}
 .app-icon .fallback{font-size:13px;font-weight:750;color:var(--brand)}
+html[data-density="compact"] .app-grid{gap:10px}
+html[data-density="compact"] .app-card{min-height:160px;padding:13px}
+html[data-density="compact"] .app-top{margin-bottom:9px}
+html[data-density="compact"] .app-name{font-size:14px}
+html[data-accent="green"]{--accent:#0f8a5f;--accent-press:#0b7350;--accent-button:#0f8a5f;--accent-button-press:#0b7350;--accent-soft:rgba(15,138,95,.12)}
+html[data-accent="purple"]{--accent:#6d5bd0;--accent-press:#5848b8;--accent-button:#6d5bd0;--accent-button-press:#5848b8;--accent-soft:rgba(109,91,208,.12)}
+html[data-accent="orange"]{--accent:#d9701a;--accent-press:#b85d12;--accent-button:#d9701a;--accent-button-press:#b85d12;--accent-soft:rgba(217,112,26,.12)}
+.accent-row{display:flex;gap:8px;align-items:center}
+.accent-dot{width:22px;height:22px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0}
+.accent-dot[aria-pressed="true"]{border-color:var(--text)}
+.density-seg{display:flex;gap:4px;background:var(--fill);border-radius:11px;padding:3px}
+.density-seg button{border:0;background:transparent;color:var(--text-2);font-size:11.5px;border-radius:8px;padding:5px 11px;cursor:pointer}
+.density-seg button[aria-pressed="true"]{background:var(--glass-strong);color:var(--text);font-weight:600}
 .badge{display:inline-flex;align-items:center;gap:4px;max-width:100%;height:22px;padding:0 8px;border-radius:999px;background:var(--fill);color:var(--text-3);font-size:9.5px;font-weight:600;white-space:nowrap}
 .badge::before{content:"";width:4px;height:4px;flex:none;border-radius:50%;background:currentColor;opacity:.65}
 .badge.ok{color:var(--green);background:var(--green-soft)}
@@ -637,7 +650,7 @@ textarea.card-input{min-height:120px;padding:10px 12px;resize:vertical;line-heig
 
 <div class="shell">
   <header class="topbar">
-    <div class="brand" aria-label="玩转 AI">
+    <div class="brand" id="brandLogo" aria-label="玩转 AI">
       <span class="brand-mark" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2c.7 4.9 3.9 8.1 8.8 8.8-4.9.7-8.1 3.9-8.8 8.8-.7-4.9-3.9-8.1-8.8-8.8 4.9-.7 8.1-3.9 8.8-8.8Z"></path><path d="M19 2.8v3.1M17.45 4.35h3.1" stroke-width="1.5"></path></svg>
       </span>
@@ -646,7 +659,7 @@ textarea.card-input{min-height:120px;padding:10px 12px;resize:vertical;line-heig
     <div class="top-spacer"></div>
     <span class="local-status"><i></i>本地可用 · 无需联网</span>
     <div class="top-actions">
-      <button class="nav-manage-btn" id="manageBtn" type="button">卡密管理</button>
+      <button class="nav-manage-btn" id="manageBtn" type="button" data-admin-only>卡密管理</button>
       <button class="icon-btn" id="helpBtn" type="button" aria-label="使用指南" title="使用指南">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M9.7 9a2.4 2.4 0 0 1 4.6.9c0 1.6-2.3 1.9-2.3 3.4"></path><path d="M12 17h.01"></path></svg>
       </button>
@@ -769,6 +782,22 @@ textarea.card-input{min-height:120px;padding:10px 12px;resize:vertical;line-heig
         <button class="theme-choice" type="button" data-theme-mode="auto" aria-pressed="true">自动</button>
       </div>
     </div>
+    <div class="appearance">
+      <div class="appearance-copy"><strong>布局密度</strong><span>卡片紧凑或舒适排列</span></div>
+      <div class="density-seg" role="group" aria-label="布局密度">
+        <button type="button" data-density="comfortable" aria-pressed="true">舒适</button>
+        <button type="button" data-density="compact" aria-pressed="false">紧凑</button>
+      </div>
+    </div>
+    <div class="appearance">
+      <div class="appearance-copy"><strong>强调色</strong><span>按钮与高亮的主色调</span></div>
+      <div class="accent-row" role="group" aria-label="强调色">
+        <button class="accent-dot" type="button" data-accent="blue" style="background:#0062d6" aria-pressed="true" aria-label="蓝色"></button>
+        <button class="accent-dot" type="button" data-accent="green" style="background:#0f8a5f" aria-pressed="false" aria-label="绿色"></button>
+        <button class="accent-dot" type="button" data-accent="purple" style="background:#6d5bd0" aria-pressed="false" aria-label="紫色"></button>
+        <button class="accent-dot" type="button" data-accent="orange" style="background:#d9701a" aria-pressed="false" aria-label="橙色"></button>
+      </div>
+    </div>
     <p class="privacy">隐私说明：收藏、外观与搜索引擎偏好只保存在当前浏览器。AI 搜索词仅在你主动提交后发送给所选搜索引擎；本页不搜集搜索记录，也不提供搜索结果代理。本地双击打开时只向目标站传递文件名，不会发送完整本地路径。首次使用某个 AI 平台时，请先在该平台完成登录。</p>
   </section>
 </div>
@@ -787,7 +816,7 @@ textarea.card-input{min-height:120px;padding:10px 12px;resize:vertical;line-heig
     </form>
     <p class="gate-error" id="gateError" hidden=""></p>
     <button class="btn gate-trial" id="gateTrial" type="button">继续试用 10 分钟</button>
-    <button class="gate-admin-link" id="gateManage" type="button">卡密管理 · 查询 / 解绑</button>
+    <button class="gate-admin-link" id="gateManage" type="button" data-admin-only>卡密管理 · 查询 / 解绑</button>
   </section>
 </div>
 <div class="gate-banner" id="gateBanner" hidden="">
@@ -801,7 +830,7 @@ textarea.card-input{min-height:120px;padding:10px 12px;resize:vertical;line-heig
         <h2 class="card-modal-title">卡密管理</h2>
         <p class="card-modal-sub" id="manageSub">本机本地持久化 · 刷新不丢失状态</p>
       </div>
-      <button class="card-btn" id="adminToggle" type="button">站长入口</button>
+      <button class="card-btn" id="adminToggle" type="button" data-admin-only>站长入口</button>
       <button class="card-modal-close" id="manageClose" type="button" aria-label="关闭">×</button>
     </header>
     <div class="card-modal-body" id="manageBody">
@@ -880,9 +909,13 @@ SOFTWARE.
     {id:'perplexity',name:'Perplexity',short:'PX',latin:1,url:'https://www.perplexity.ai/',c:'#20808D',g:'intl',s:'search',note:'AI 搜索 · 引用来源可溯源'}
   ];
   SITES.forEach(function(s){ s.icon=BRAND_ICONS[s.id]||''; });
+  var REC_IDS=['ds','doubao','kimi','yuanbao'],NEW_IDS=['chatgpt','gemini','perplexity'];
+  SITES.forEach(function(s){ s.rec=REC_IDS.indexOf(s.id)>=0?1:0; s.isNew=NEW_IDS.indexOf(s.id)>=0?1:0; });
 
   var GROUPS = [
     {id:'all',label:'全部'},
+    {id:'recommend',label:'推荐'},
+    {id:'new',label:'上新'},
     {id:'cn',label:'国产'},
     {id:'intl',label:'海外'},
     {id:'search',label:'搜索类'},
@@ -915,6 +948,9 @@ SOFTWARE.
   };
   var FAV_MAX=Math.max(1,Number(storage.get(FAV_MAX_KEY,'12'))||12);
   var HISTORY_KEY='wz_ai_nav_history';
+  var DENSITY_KEY='wz_ai_nav_density',ACCENT_KEY='wz_ai_nav_accent';
+  var density=storage.get(DENSITY_KEY,'comfortable');
+  var accent=storage.get(ACCENT_KEY,'blue');
   var favs=[];
   var rawFavs=storage.parse(FAV_KEY,[]);
   if(Array.isArray(rawFavs)){
@@ -979,6 +1015,19 @@ SOFTWARE.
   document.querySelectorAll('[data-theme-mode]').forEach(function(b){
     b.addEventListener('click',function(){setTheme(b.getAttribute('data-theme-mode'));});
   });
+  function applyAppearance(){
+    document.documentElement.dataset.density=density;
+    document.documentElement.dataset.accent=accent;
+    document.querySelectorAll('[data-density]').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-density')===density?'true':'false');});
+    document.querySelectorAll('[data-accent]').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-accent')===accent?'true':'false');});
+  }
+  document.querySelectorAll('[data-density]').forEach(function(b){
+    b.addEventListener('click',function(){density=b.getAttribute('data-density');storage.set(DENSITY_KEY,density);applyAppearance();});
+  });
+  document.querySelectorAll('[data-accent]').forEach(function(b){
+    b.addEventListener('click',function(){accent=b.getAttribute('data-accent');storage.set(ACCENT_KEY,accent);applyAppearance();});
+  });
+  applyAppearance();
   function onSchemeChange(){if(themeMode==='auto') applyTheme();}
   if(mq.addEventListener) mq.addEventListener('change',onSchemeChange);
   else if(mq.addListener) mq.addListener(onSchemeChange);
@@ -987,6 +1036,8 @@ SOFTWARE.
   function groupCount(id){
     if(id==='all') return SITES.length;
     if(id==='fav') return favs.length;
+    if(id==='recommend') return SITES.filter(function(s){return s.rec;}).length;
+    if(id==='new') return SITES.filter(function(s){return s.isNew;}).length;
     return SITES.filter(function(s){return id==='cn'?s.g==='cn':id==='intl'?s.g==='intl':s.s==='search';}).length;
   }
   var filterSignature='';
@@ -1089,6 +1140,8 @@ SOFTWARE.
   }
   function matchGroup(s,gid){
     if(gid==='fav') return isFav(s.id);
+    if(gid==='recommend') return !!s.rec;
+    if(gid==='new') return !!s.isNew;
     if(gid==='cn') return s.g==='cn';
     if(gid==='intl') return s.g==='intl';
     if(gid==='search') return s.s==='search';
@@ -1234,16 +1287,18 @@ SOFTWARE.
     return 'file:///'+name;
   }
   function openExternal(url){
-    /* 优先走临时链接的原生导航，避免部分 WebView 拦截 window.open 后停留在原页；
-       动态链接失败再退回 window.open，最后才当前页跳转兜底。 */
+    /* 原生临时链接点击优先；节点延迟到下一帧移除，避免导航提交前被销毁。
+       链接路径抛异常时退回 window.open，再失败才当前页跳转兜底。 */
+    var w=null;
     try{
       var a=document.createElement('a');
       a.href=url;a.target='_blank';a.rel='noopener noreferrer';
-      document.body.appendChild(a);a.click();a.remove();
+      document.body.appendChild(a);a.click();
+      setTimeout(function(){a.remove();},0);
       return;
     }catch(err){}
-    var w=window.open(url,'_blank');
-    if(w){try{w.opener=null;}catch(err){}}else{location.href=url;}
+    try{w=window.open(url,'_blank');}catch(err){w=null;}
+    if(!w){location.href=url;}
   }
   function interceptSiteOpen(e,id){
     /* 普通点击与 Ctrl/⌘/Shift/中键走同一条导航记录通道；右键与 Alt 保留原生行为。 */
@@ -1558,10 +1613,10 @@ SOFTWARE.
   /* ---------- 卡密激活门禁 ---------- */
   /* ================= 卡密数据服务（本地持久化 + 模拟异步加载） ================= */
   var DB_KEY='wz_ai_nav_card_db',DEVICE_KEY='wz_ai_nav_device';
-  var SITE_VERSION='20261207.5',SITE_VERSION_KEY='wz_ai_nav_site_version';
+  var SITE_VERSION='20261207.6',SITE_VERSION_KEY='wz_ai_nav_site_version';
   var CARD_APP_VERSION='v2.0 · 3500 卡密';
   var ADMIN_PASS='wz2026admin',ADMIN_KEY='wz_ai_nav_admin';
-  var KEEP_KEYS=[DB_KEY,DEVICE_KEY,'wz_ai_nav_trial_start','wz_ai_nav_activated','wz_ai_nav_card','wz_ai_nav_used',FAV_KEY,THEME_KEY,'wz_ai_nav_search_engine','wz_ai_nav_web_engine',HISTORY_KEY,FAV_MAX_KEY];
+  var KEEP_KEYS=[DB_KEY,DEVICE_KEY,'wz_ai_nav_trial_start','wz_ai_nav_activated','wz_ai_nav_card','wz_ai_nav_used',FAV_KEY,THEME_KEY,'wz_ai_nav_search_engine','wz_ai_nav_web_engine',HISTORY_KEY,FAV_MAX_KEY,DENSITY_KEY,ACCENT_KEY];
   var siteUpdated=false;
   function checkFreshCache(){
     var last=storage.get(SITE_VERSION_KEY,null);
@@ -1963,6 +2018,13 @@ SOFTWARE.
   Object.keys(CARD_STATUS).forEach(function(st){var o=document.createElement('option');o.value=st;o.textContent=CARD_STATUS[st];$('filterStatus').appendChild(o);});
   $('manageBtn').addEventListener('click',openManage);
   $('gateManage').addEventListener('click',openManage);
+  (function(){
+    var taps=0,last=0;
+    $('brandLogo').addEventListener('click',function(){
+      var now=Date.now();if(now-last>800)taps=0;last=now;taps++;
+      if(taps>=5){taps=0;$('adminToggle').click();}
+    });
+  })();
   $('adminToggle').addEventListener('click',function(){
     if(isAdmin){
       storage.set(ADMIN_KEY,'');isAdmin=false;applyAdminUI();renderMyCard();toast('已退出后台');
@@ -2029,7 +2091,7 @@ SOFTWARE.
     var qm=h.match(/#\/search\?q=([^&]+)/);if(qm)q.value=decodeURIComponent(qm[1]);
   }
   applyHashRoute();
-  syncWebEngineButtons();setEngine(state.engine);applyTheme();renderFilters();render();
+  syncWebEngineButtons();setEngine(state.engine);applyTheme();applyAdminUI();renderFilters();render();
 })();
 </script>
 
