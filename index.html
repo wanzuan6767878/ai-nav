@@ -1272,7 +1272,17 @@ SOFTWARE.
     if(link) interceptSiteOpen(e,link.getAttribute('data-open-site'));
   }
 
-  /* ---------- 打开站点：来源记录写入本地存储，目标链接在新标签页打开 ---------- */
+  /* ---------- 打开站点：来源记录写入本地存储，统一走开窗兜底链 ---------- */
+  function recordOrigin(id){
+    var site=siteById(id);if(!site)return null;
+    var navId='n'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    var rec={id:navId,fromSite:'ai-nav',fromName:'玩转 AI 导航',fromUrl:originUrl(),toKey:site.id,toName:site.name,toUrl:site.url,ts:Date.now(),loop:0};
+    try{
+      storage.set('wz_ai_nav_origin_v1',JSON.stringify(rec));
+      storage.set('wz_nav_origin_v1',JSON.stringify(rec));
+    }catch(err){}
+    return site;
+  }
   function buildNavUrl(url,id){
     var hash='dse-nav='+encodeURIComponent(id);
     if(url.indexOf('#')>=0) return url+'&'+hash;
@@ -1287,9 +1297,10 @@ SOFTWARE.
     return 'file:///'+name;
   }
   function openExternal(url){
-    /* 原生临时链接点击优先；节点延迟到下一帧移除，避免导航提交前被销毁。
-       链接路径抛异常时退回 window.open，再失败才当前页跳转兜底。 */
-    var w=null;
+    /* window.open 优先；被拦截再临时链接点击；最后当前页跳转兜底，保证不会原地卡住。 */
+    var opened=null;
+    try{opened=window.open(url,'_blank');}catch(err){opened=null;}
+    if(opened)return;
     try{
       var a=document.createElement('a');
       a.href=url;a.target='_blank';a.rel='noopener noreferrer';
@@ -1297,25 +1308,15 @@ SOFTWARE.
       setTimeout(function(){a.remove();},0);
       return;
     }catch(err){}
-    try{w=window.open(url,'_blank');}catch(err){w=null;}
-    if(!w){location.href=url;}
+    location.href=url;
   }
   function interceptSiteOpen(e,id){
-    /* 普通点击与 Ctrl/⌘/Shift/中键走同一条导航记录通道；右键与 Alt 保留原生行为。 */
     if(e.defaultPrevented)return;
     if(e.button!==0&&e.button!==1)return;
     if(e.button===0&&e.altKey)return;
-    var site=siteById(id);if(!site)return;
+    var site=recordOrigin(id);if(!site)return;
     e.preventDefault();
-    var navId='n'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-    var rec={id:navId,fromSite:'ai-nav',fromName:'玩转 AI 导航',fromUrl:originUrl(),toKey:site.id,toName:site.name,toUrl:site.url,ts:Date.now(),loop:0};
-    var url=buildNavUrl(site.url,navId);
-    try{
-      storage.set('wz_ai_nav_origin_v1',JSON.stringify(rec));
-      /* 与 AiNav.KEY 保持一致；无 GM 且恰好同源时也可被脚本读取。 */
-      storage.set('wz_nav_origin_v1',JSON.stringify(rec));
-    }catch(err){}
-    openExternal(url);
+    openExternal(site.url);
   }
 
   function copy(text){
@@ -1613,7 +1614,7 @@ SOFTWARE.
   /* ---------- 卡密激活门禁 ---------- */
   /* ================= 卡密数据服务（本地持久化 + 模拟异步加载） ================= */
   var DB_KEY='wz_ai_nav_card_db',DEVICE_KEY='wz_ai_nav_device';
-  var SITE_VERSION='20261207.6',SITE_VERSION_KEY='wz_ai_nav_site_version';
+  var SITE_VERSION='20261207.7',SITE_VERSION_KEY='wz_ai_nav_site_version';
   var CARD_APP_VERSION='v2.0 · 3500 卡密';
   var ADMIN_PASS='wz2026admin',ADMIN_KEY='wz_ai_nav_admin';
   var KEEP_KEYS=[DB_KEY,DEVICE_KEY,'wz_ai_nav_trial_start','wz_ai_nav_activated','wz_ai_nav_card','wz_ai_nav_used',FAV_KEY,THEME_KEY,'wz_ai_nav_search_engine','wz_ai_nav_web_engine',HISTORY_KEY,FAV_MAX_KEY,DENSITY_KEY,ACCENT_KEY];
