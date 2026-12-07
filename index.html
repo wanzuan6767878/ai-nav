@@ -1151,7 +1151,7 @@ SOFTWARE.
     if(link) interceptSiteOpen(e,link.getAttribute('data-open-site'));
   }
 
-  /* ---------- 打开站点时兼容脚本的 window.name 来源页通道 ---------- */
+  /* ---------- 打开站点：来源记录写入本地存储，目标链接在新标签页打开 ---------- */
   function buildNavUrl(url,id){
     var hash='dse-nav='+encodeURIComponent(id);
     if(url.indexOf('#')>=0) return url+'&'+hash;
@@ -1180,12 +1180,8 @@ SOFTWARE.
       /* 与 AiNav.KEY 保持一致；无 GM 且恰好同源时也可被脚本读取。 */
       storage.set('wz_nav_origin_v1',JSON.stringify(rec));
     }catch(err){}
-    var w=null;
-    try{w=window.open('about:blank','_blank');}catch(err){}
-    if(!w){location.href=url;return;}
-    try{w.name=JSON.stringify({__dse_nav:1,rec:rec});}catch(err){}
-    try{w.location.href=url;}catch(err){location.href=url;return;}
-    setTimeout(function(){try{w.opener=null;}catch(err){}},1500);
+    var w=window.open(url,'_blank');
+    if(w){try{w.opener=null;}catch(err){}}else{location.href=url;}
   }
 
   function copy(text){
