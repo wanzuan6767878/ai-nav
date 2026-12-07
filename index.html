@@ -518,6 +518,8 @@ html[data-theme="dark"] .filter-btn[aria-pressed="true"]{background:rgba(73,91,1
 .gate-error{margin:0;font-size:12px;color:#d64545;min-height:14px}
 .gate-panel .btn.primary{width:100%;min-height:46px}
 .gate-trial{width:100%;min-height:42px}
+.gate-admin-link{width:100%;min-height:34px;margin-top:2px;border:0;background:transparent;color:var(--text-3);font-size:12px;cursor:pointer;transition:color .18s}
+.gate-admin-link:hover{color:var(--accent)}
 .gate-banner{position:fixed;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:900;
   display:flex;align-items:center;gap:10px;padding:9px 14px;border:1px solid var(--hairline);border-radius:999px;
   background:var(--glass-strong);box-shadow:var(--shadow-sm);backdrop-filter:blur(24px) saturate(170%);-webkit-backdrop-filter:blur(24px) saturate(170%);
@@ -777,6 +779,7 @@ textarea.card-input{min-height:120px;padding:10px 12px;resize:vertical;line-heig
     </form>
     <p class="gate-error" id="gateError" hidden=""></p>
     <button class="btn gate-trial" id="gateTrial" type="button">继续试用 10 分钟</button>
+    <button class="gate-admin-link" id="gateManage" type="button">卡密管理 · 查询 / 解绑</button>
   </section>
 </div>
 <div class="gate-banner" id="gateBanner" hidden="">
@@ -1447,7 +1450,7 @@ SOFTWARE.
   /* ---------- 卡密激活门禁 ---------- */
   /* ================= 卡密数据服务（本地持久化 + 模拟异步加载） ================= */
   var DB_KEY='wz_ai_nav_card_db',DEVICE_KEY='wz_ai_nav_device';
-  var SITE_VERSION='20261207.1',SITE_VERSION_KEY='wz_ai_nav_site_version';
+  var SITE_VERSION='20261207.2',SITE_VERSION_KEY='wz_ai_nav_site_version';
   var CARD_APP_VERSION='v2.0 · 3500 卡密';
   var KEEP_KEYS=[DB_KEY,DEVICE_KEY,'wz_ai_nav_trial_start','wz_ai_nav_activated','wz_ai_nav_card','wz_ai_nav_used',FAV_KEY,THEME_KEY,'wz_ai_nav_search_engine','wz_ai_nav_web_engine'];
   var siteUpdated=false;
@@ -1825,6 +1828,7 @@ SOFTWARE.
   ['filterType','filterStatus'].forEach(function(id){var el=$(id);Object.keys(CARD_TYPES).forEach(function(t){var o=document.createElement('option');o.value=t;o.textContent=CARD_TYPES[t].label;el.appendChild(o);});});
   Object.keys(CARD_STATUS).forEach(function(st){var o=document.createElement('option');o.value=st;o.textContent=CARD_STATUS[st];$('filterStatus').appendChild(o);});
   $('manageBtn').addEventListener('click',openManage);
+  $('gateManage').addEventListener('click',openManage);
   $('manageClose').addEventListener('click',closeManage);
   $('manageRetry').addEventListener('click',openManage);
   $('btnQuery').addEventListener('click',queryByCode);
