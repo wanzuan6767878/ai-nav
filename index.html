@@ -1053,21 +1053,23 @@ SOFTWARE.
     });
   },{passive:true});
 
-  var touchLock=false;
-  grid.addEventListener('click',function(e){
-    if(touchLock)return;
-    handleCardAction(e);
-  });
-  /* 部分手表定制 WebView 只稳定派发触摸事件、click 延迟或丢失；touchend 走同一确认流程，并用锁防止 touchend 之后的 click 二次弹窗。 */
-  grid.addEventListener('touchend',function(e){
-    if(touchLock)return;
-    touchLock=true;
-    setTimeout(function(){touchLock=false;},500);
+  /* 统一手势节流锁：click 与 touchend 不论先后，600ms 内只放行一次卡片动作，避免触屏双触发叠出多个确认框。 */
+  var actionLock=false,lastActionAt=0;
+  function takeCardAction(e,isTouch){
+    var now=Date.now();
+    if(actionLock||now-lastActionAt<600)return;
     var card=e.target.closest('.app-card');
     var id=card&&card.getAttribute('data-id');
     if(!id)return;
+    if(!isTouch&&(e.button!==0||e.altKey))return;
+    actionLock=true;lastActionAt=now;
+    setTimeout(function(){actionLock=false;},600);
+    if(e.cancelable)e.preventDefault();
     openCardConfirm(id);
-  });
+  }
+  grid.addEventListener('click',function(e){takeCardAction(e,false);});
+  /* 部分手表定制 WebView 只稳定派发触摸事件、click 延迟或丢失；touchend 走同一流程，锁内去重。 */
+  grid.addEventListener('touchend',function(e){takeCardAction(e,true);});
   grid.addEventListener('auxclick',handleCardAux);
   grid.addEventListener('keydown',handleCardKey);
   var filtersBar=$('filters');
@@ -1079,6 +1081,8 @@ SOFTWARE.
     });
   }
   function openCardConfirm(id){
+    /* 已有确认框时不再叠加，避免一次手势或快速连点弹出多个确认框。 */
+    if(document.querySelector('.nav-confirm-mask'))return;
     var site=siteById(id);if(!site)return;
     recordOrigin(id);
     openConfirmDialog({
@@ -1103,16 +1107,6 @@ SOFTWARE.
     if(!id)return;
     interceptSiteOpen(e,id);
   }
-  function handleCardAction(e){
-    var card=e.target.closest('.app-card');
-    var id=card&&card.getAttribute('data-id');
-    if(!id)return;
-    /* 左键（无 Alt）：卡片主体、头像、箭头按钮点击统一先弹 iOS 确认框，确认后再打开站点。 */
-    if(e.button!==0||e.altKey)return;
-    e.preventDefault();
-    openCardConfirm(id);
-  }
-
   /* ---------- 打开站点：来源记录写入本地存储，统一走开窗兜底链 ---------- */
   function recordOrigin(id){
     var site=siteById(id);if(!site)return null;
@@ -1297,7 +1291,7 @@ SOFTWARE.
   /* ---------- 卡密激活门禁 ---------- */
   /* ================= 卡密数据服务（本地持久化 + 模拟异步加载） ================= */
   var DB_KEY='wz_ai_nav_card_db',DEVICE_KEY='wz_ai_nav_device';
-  var SITE_VERSION='20261208.33',SITE_VERSION_KEY='wz_ai_nav_site_version';
+  var SITE_VERSION='20261208.34',SITE_VERSION_KEY='wz_ai_nav_site_version';
   var CARD_APP_VERSION='v2.0 · 3500 卡密';
   var ADMIN_PASS='wz2026admin',ADMIN_KEY='wz_ai_nav_admin';
   var KEEP_KEYS=[DB_KEY,DEVICE_KEY,'wz_ai_nav_trial_start','wz_ai_nav_activated','wz_ai_nav_card','wz_ai_nav_used',FAV_KEY,THEME_KEY,FAV_MAX_KEY,DENSITY_KEY,ACCENT_KEY,CUSTOM_ACCENT_KEY,FB_KEY];
