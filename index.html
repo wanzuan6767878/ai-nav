@@ -1013,7 +1013,7 @@ SOFTWARE.
     var tags=String(s.note||'').split('·').map(function(t){t=t.trim();return t?'<span class="tag">'+esc(t)+'</span>':'';}).join('');
     return '<article class="app-card" draggable="false" data-id="'+esc(s.id)+'" style="--brand:'+esc(s.c)+';--i:'+Number(index||0)+'">'
       +'<div class="app-top"><span class="app-icon">'+iconHTML(s)+'</span>'+badgeHTML(s)+'</div>'
-      +'<h3 class="app-name"><a class="card-link" href="'+esc(s.url)+'" target="'+linkTarget+'" rel="'+(shellMode?'':'noopener noreferrer')+'" data-open-site="'+esc(s.id)+'">'+esc(s.name)+'</a></h3>'
+      +'<h3 class="app-name"><span class="card-link">'+esc(s.name)+'</span></h3>'
       +'<div class="app-host">'+esc(host(s.url))+'</div>'
       +'<div class="tag-row">'+tags+'</div>'
       +'<div class="app-foot">'
@@ -1079,6 +1079,8 @@ SOFTWARE.
   /* 统一手势节流锁：click 与 touchend 不论先后，600ms 内只放行一次卡片动作，避免触屏双触发叠出多个确认框。 */
   var lastActionAt=0,lastActionId='';
   function takeCardAction(e,isTouch){
+    var opener=e.target.closest('.open-indicator');
+    if(!opener)return;
     var card=e.target.closest('.app-card');
     var id=card&&card.getAttribute('data-id');
     if(!id)return;
@@ -1119,12 +1121,14 @@ SOFTWARE.
   }
   function handleCardKey(e){
     if(e.key!=='Enter'&&e.key!==' ')return;
+    var opener=e.target.closest('.open-indicator');if(!opener)return;
     var card=e.target.closest('.app-card');if(!card)return;
     if(e.target.closest('[data-act]'))return;
     takeCardAction(e,false);
   }
   function handleCardAux(e){
     if(e.button!==1)return;
+    var opener=e.target.closest('.open-indicator');if(!opener)return;
     var card=e.target.closest('.app-card');
     var id=card&&card.getAttribute('data-id');
     if(!id)return;
@@ -1316,7 +1320,7 @@ SOFTWARE.
   /* ---------- 卡密激活门禁 ---------- */
   /* ================= 卡密数据服务（本地持久化 + 模拟异步加载） ================= */
   var DB_KEY='wz_ai_nav_card_db',DEVICE_KEY='wz_ai_nav_device';
-  var SITE_VERSION='20261209.39',SITE_VERSION_KEY='wz_ai_nav_site_version';
+  var SITE_VERSION='20261209.40',SITE_VERSION_KEY='wz_ai_nav_site_version';
   var CARD_APP_VERSION='v2.0 · 3500 卡密';
   var ADMIN_PASS='wz2026admin',ADMIN_KEY='wz_ai_nav_admin';
   var KEEP_KEYS=[DB_KEY,DEVICE_KEY,ADMIN_KEY,'wz_ai_nav_trial_start','wz_ai_nav_activated','wz_ai_nav_card','wz_ai_nav_used','wz_ai_nav_origin_v1','wz_nav_origin_v1',FAV_KEY,THEME_KEY,FAV_MAX_KEY,DENSITY_KEY,ACCENT_KEY,CUSTOM_ACCENT_KEY,FB_KEY];
