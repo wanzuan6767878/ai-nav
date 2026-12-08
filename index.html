@@ -892,9 +892,9 @@ SOFTWARE.
   var rawUA=navigator.userAgent||'';
   var isAppShell=/wv\)|WebView|webview|web.?to.?app|appwebview|mosbrowser|android.*build\//i.test(rawUA);
   var narrow=!!(window.matchMedia&&window.matchMedia('(max-width:760px)').matches);
-  var isTouchNarrow=('ontouchstart'in window||navigator.maxTouchPoints>0)&&narrow;
-  /* 手表/手机/平板/内嵌壳一律同窗口导航；窄屏即使 UA 缺少触屏标记也按壳处理，避免新窗口被系统忽略。 */
-  var shellMode=isAppShell||isTouchNarrow||narrow;
+  var isTouch=('ontouchstart'in window)||(navigator.maxTouchPoints>0);
+  /* 触屏设备一律按壳处理，不依赖视口宽度：避免手表视口宽度上报偏大、UA 又无壳标识时误走桌面新开标签，被系统忽略。 */
+  var shellMode=isAppShell||isTouch||narrow;
   var linkTarget=shellMode?'_self':'_blank';
   var mq=window.matchMedia('(prefers-color-scheme:dark)');
   var toastTimer=null;
@@ -1058,7 +1058,21 @@ SOFTWARE.
     });
   },{passive:true});
 
-  grid.addEventListener('click',handleCardAction);
+  var touchLock=false;
+  grid.addEventListener('click',function(e){
+    if(touchLock)return;
+    handleCardAction(e);
+  });
+  /* 部分手表定制 WebView 只稳定派发触摸事件、click 延迟或丢失；touchend 走同一确认流程，并用锁防止 touchend 之后的 click 二次弹窗。 */
+  grid.addEventListener('touchend',function(e){
+    if(touchLock)return;
+    touchLock=true;
+    setTimeout(function(){touchLock=false;},350);
+    var card=e.target.closest('.app-card');
+    var id=card&&card.getAttribute('data-id');
+    if(!id)return;
+    openCardConfirm(id);
+  });
   grid.addEventListener('auxclick',handleCardAux);
   grid.addEventListener('keydown',handleCardKey);
   var filtersBar=$('filters');
@@ -1129,19 +1143,24 @@ SOFTWARE.
     return 'file:///'+name;
   }
   function openExternal(url){
-    /* 手机/手表/鸿蒙/内嵌 WebView 关闭多窗口，不同壳接受的导航方式不同；按顺序多重尝试，任一成功即可，避免单一方式静默失效。桌面才新开标签。 */
+    /* 手机/手表/鸿蒙/内嵌 WebView：优先在用户手势内点击真实链接元素（原生链接点击最易被 WebViewClient 放行）；
+       失败再回退当前页 location 导航。桌面浏览器新开标签。 */
     if(shellMode){
-      try{window.open(url,'_self');}catch(e){}
-      try{location.assign(url);}catch(e){}
+      try{
+        var a=document.createElement('a');
+        a.href=url;a.target=linkTarget;a.rel='noopener noreferrer';
+        document.body.appendChild(a);a.click();
+        setTimeout(function(){a.remove();},0);
+        return;
+      }catch(err){}
       try{location.href=url;}catch(e){}
-      try{location.replace(url);}catch(e){}
       return;
     }
     try{
-      var a=document.createElement('a');
-      a.href=url;a.target='_blank';a.rel='noopener noreferrer';
-      document.body.appendChild(a);a.click();
-      setTimeout(function(){a.remove();},0);
+      var a2=document.createElement('a');
+      a2.href=url;a2.target='_blank';a2.rel='noopener noreferrer';
+      document.body.appendChild(a2);a2.click();
+      setTimeout(function(){a2.remove();},0);
       return;
     }catch(err){}
     try{location.href=url;}catch(e){}
@@ -1282,7 +1301,7 @@ SOFTWARE.
   /* ---------- 卡密激活门禁 ---------- */
   /* ================= 卡密数据服务（本地持久化 + 模拟异步加载） ================= */
   var DB_KEY='wz_ai_nav_card_db',DEVICE_KEY='wz_ai_nav_device';
-  var SITE_VERSION='20261208.25',SITE_VERSION_KEY='wz_ai_nav_site_version';
+  var SITE_VERSION='20261208.26',SITE_VERSION_KEY='wz_ai_nav_site_version';
   var CARD_APP_VERSION='v2.0 · 3500 卡密';
   var ADMIN_PASS='wz2026admin',ADMIN_KEY='wz_ai_nav_admin';
   var KEEP_KEYS=[DB_KEY,DEVICE_KEY,'wz_ai_nav_trial_start','wz_ai_nav_activated','wz_ai_nav_card','wz_ai_nav_used',FAV_KEY,THEME_KEY,FAV_MAX_KEY,DENSITY_KEY,ACCENT_KEY,CUSTOM_ACCENT_KEY,FB_KEY];
