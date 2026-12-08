@@ -59,6 +59,9 @@
   --shadow-float:inset 0 1px 0 rgba(255,255,255,.9),0 24px 70px rgba(28,58,99,.16),0 3px 10px rgba(28,58,99,.05);
   --ease:cubic-bezier(.22,1,.36,1);
   --spring:cubic-bezier(.32,.72,.4,1);
+  --r-lg:22px;
+  --r-md:12px;
+  --r-sm:9px;
   color-scheme:light;
 }
 html[data-theme="dark"]{
@@ -245,7 +248,7 @@ html[data-theme="dark"] .mode-btn[aria-pressed="true"]{background:rgba(73,91,120
 .count-badge{display:inline-flex;align-items:center;height:24px;padding:0 8px;border-radius:8px;background:var(--fill);color:var(--text-2);font-size:11px;font-weight:600;font-variant-numeric:tabular-nums}
 .filters{display:flex;align-items:center;gap:3px;padding:4px;border:1px solid var(--hairline);border-radius:15px;background:var(--glass);box-shadow:var(--shadow-sm);backdrop-filter:blur(22px) saturate(170%);-webkit-backdrop-filter:blur(22px) saturate(170%);max-width:100%;overflow-x:auto;scrollbar-width:none}
 .filters::-webkit-scrollbar{display:none}
-.filter-btn{height:40px;padding:0 13px;border:0;border-radius:11px;background:transparent;color:var(--text-2);font-size:12.5px;font-weight:580;white-space:nowrap;transition:all .2s var(--ease)}
+.filter-btn{height:40px;padding:0 13px;border:0;border-radius:var(--r-md);background:transparent;color:var(--text-2);font-size:12.5px;font-weight:580;white-space:nowrap;transition:all .2s var(--ease)}
 .filter-btn .n{margin-left:4px;color:var(--text-3);font-size:10px;font-variant-numeric:tabular-nums}
 .filter-btn:hover{color:var(--text);background:var(--fill)}
 .filter-btn[aria-pressed="true"]{background:var(--card-hover);color:var(--text);box-shadow:0 2px 9px rgba(25,45,75,.09),inset 0 1px 0 rgba(255,255,255,.55)}
@@ -262,7 +265,7 @@ html[data-theme="dark"] .filter-btn[aria-pressed="true"]{background:rgba(73,91,1
 .app-card{
   --brand:#007aff;--mx:50%;--my:0%;
   position:relative;display:flex;flex-direction:column;min-height:194px;padding:18px;
-  isolation:isolate;overflow:hidden;border:1px solid var(--hairline);border-radius:23px;background:var(--card);
+  isolation:isolate;overflow:hidden;border:1px solid var(--hairline);border-radius:var(--r-lg);background:var(--card);
   box-shadow:var(--shadow-card);backdrop-filter:blur(24px) saturate(165%);-webkit-backdrop-filter:blur(24px) saturate(165%);
   transition:transform .28s var(--ease),background .25s,border-color .25s,box-shadow .28s;
 }
@@ -326,7 +329,7 @@ html[data-skin^="bubble-"] .card-action{border-radius:14px}
 
 /* ---------- 全局按压触感 ---------- */
 .app-card,.card-action,.filter-btn,.mode-btn,.engine-chip,.quick-chip,.suggestion,.accent-dot,.theme-choice,.density-seg button,.skin-dot{transition:transform .12s var(--ease),background .18s,color .18s,border-color .18s,box-shadow .18s}
-.app-card:active,.card-action:active,.filter-btn:active,.mode-btn:active,.quick-chip:active,.suggestion:active,.theme-choice:active,.density-seg button:active{transform:scale(.965)}
+.app-card:active,.card-action:active,.filter-btn:active,.mode-btn:active,.quick-chip:active,.suggestion:active,.theme-choice:active,.density-seg button:active{transform:scale(.97)}
 
 .accent-row{display:flex;gap:8px;align-items:center}
 .accent-dot{width:22px;height:22px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0}
@@ -357,7 +360,7 @@ html[data-skin^="bubble-"] .card-action{border-radius:14px}
 .app-card:has(.card-link:focus-visible){outline:3px solid color-mix(in srgb,var(--accent) 55%,transparent);outline-offset:3px}
 .app-host{margin-top:2px;color:var(--text-3);font-size:11.5px;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tag-row{display:flex;flex-wrap:wrap;gap:5px;margin-top:11px}
-.tag{display:inline-flex;align-items:center;height:21px;padding:0 7px;border-radius:7px;background:var(--fill);color:var(--text-2);font-size:9.5px;font-weight:520;white-space:nowrap}
+.tag-row .tag{display:inline-flex;align-items:center;height:21px;padding:0 7px;border-radius:10px;background:var(--fill);color:var(--text-2);font-size:9.5px;font-weight:520;white-space:nowrap}
 .app-foot{display:flex;align-items:center;justify-content:flex-end;gap:5px;margin-top:auto;padding-top:13px;position:relative;z-index:3}
 .card-action{width:40px;height:40px;display:grid;place-items:center;padding:0;border:0;border-radius:10px;background:transparent;color:var(--text-3);transition:all .18s var(--ease)}
 .card-action:hover{background:var(--fill-strong);color:var(--text)}
@@ -365,7 +368,7 @@ html[data-skin^="bubble-"] .card-action{border-radius:14px}
 .card-action svg{width:15px;height:15px}
 .card-action.fav.on{color:#d97706}
 .card-action.fav.on svg{fill:currentColor}
-.open-indicator{width:40px;height:40px;display:grid;place-items:center;margin-left:3px;border-radius:10px;color:var(--text-3);background:var(--fill);transition:all .2s var(--ease);cursor:pointer}
+.open-indicator{width:40px;height:40px;display:grid;place-items:center;margin-left:3px;border-radius:var(--r-md);color:var(--text-3);background:var(--fill);transition:all .2s var(--ease);cursor:pointer}
 .open-indicator svg{width:15px;height:15px}
 .app-card:hover .open-indicator{color:#fff;background:var(--brand);transform:translateX(2px)}
 .app-grid.can-animate .app-card{animation:card-in .55s both;animation-delay:calc(var(--i,0) * 42ms)}
@@ -377,12 +380,12 @@ html[data-skin^="bubble-"] .card-action{border-radius:14px}
 .empty h3{margin:0;font-size:20px;letter-spacing:-.03em}
 .empty p{max-width:470px;margin:9px auto 0;color:var(--text-2);font-size:13px;line-height:1.75}
 .empty-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:9px;margin-top:21px}
-.btn{min-height:42px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 17px;border:1px solid var(--line);border-radius:13px;background:var(--glass-strong);color:var(--text);font-size:13px;font-weight:620;text-decoration:none;transition:transform .18s,background .18s}
+.btn{min-height:42px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 17px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--glass-strong);color:var(--text);font-size:13px;font-weight:620;text-decoration:none;transition:transform .18s,background .18s}
 .btn:hover{transform:translateY(-1px);background:var(--card-hover)}
 .btn.primary{border-color:transparent;background:var(--accent-button);color:#fff;box-shadow:0 7px 20px rgba(0,122,255,.2)}
 .btn svg{width:16px;height:16px}
 
-.guide-banner{position:relative;display:flex;align-items:center;gap:17px;margin-top:34px;padding:21px 22px;overflow:hidden;border:1px solid var(--hairline);border-radius:24px;background:
+.guide-banner{position:relative;display:flex;align-items:center;gap:17px;margin-top:34px;padding:21px 22px;overflow:hidden;border:1px solid var(--hairline);border-radius:var(--r-lg);background:
   linear-gradient(110deg,color-mix(in srgb,var(--accent) 9%,var(--card)),var(--card) 48%,color-mix(in srgb,#30d158 6%,var(--card)));
   box-shadow:var(--shadow-card);backdrop-filter:blur(24px) saturate(160%);-webkit-backdrop-filter:blur(24px) saturate(160%)}
 .guide-banner::after{content:"";position:absolute;width:220px;height:220px;right:-70px;top:-130px;border-radius:50%;background:rgba(0,122,255,.10);filter:blur(30px);pointer-events:none}
@@ -402,7 +405,7 @@ html[data-skin^="bubble-"] .card-action{border-radius:14px}
 .fb-body{display:flex;flex-direction:column;gap:13px;padding:6px 22px 4px}
 .fb-row{display:flex;flex-direction:column;gap:6px}
 .fb-row span{font-size:11.5px;font-weight:600;color:var(--text-2)}
-.fb-input{width:100%;min-height:44px;padding:0 14px;border:1px solid var(--hairline);border-radius:14px;background:var(--fill);color:var(--text);font-family:inherit;font-size:13.5px;outline:none;transition:border-color .18s,box-shadow .18s}
+.fb-input{width:100%;min-height:44px;padding:0 14px;border:1px solid var(--hairline);border-radius:var(--r-md);background:var(--fill);color:var(--text);font-family:inherit;font-size:13.5px;outline:none;transition:border-color .18s,box-shadow .18s}
 .fb-input:focus{border-color:color-mix(in srgb,var(--accent) 32%,var(--hairline));box-shadow:0 0 0 4px var(--accent-soft)}
 .fb-area{min-height:104px;padding:12px 14px;resize:vertical;line-height:1.5}
 .hp-field{position:absolute;left:-9999px;top:-9999px;width:1px;height:1px;opacity:0;pointer-events:none}
@@ -425,7 +428,7 @@ html[data-skin^="bubble-"] .card-action{border-radius:14px}
 .modal-backdrop{position:absolute;inset:0;background:rgba(7,14,25,.36);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);opacity:0;transition:opacity .25s}
 .modal-panel{
   position:relative;width:min(590px,100%);max-height:min(84vh,760px);overflow:auto;overscroll-behavior:contain;
-  padding:10px 26px 26px;border:1px solid var(--hairline);border-radius:30px;background:var(--glass-strong);
+  padding:10px 26px 26px;border:1px solid var(--hairline);border-radius:24px;background:var(--glass-strong);
   box-shadow:var(--shadow-float);backdrop-filter:blur(42px) saturate(190%);-webkit-backdrop-filter:blur(42px) saturate(190%);
   opacity:0;transform:translateY(18px) scale(.97);transition:opacity .22s,transform .3s var(--ease);scrollbar-width:thin;
 }
@@ -652,8 +655,8 @@ html[data-skin^="bubble-"] .card-action{border-radius:14px}
 .nav-confirm-title{padding:24px 22px 8px;font-size:16px;font-weight:650;text-align:center;color:var(--text);line-height:1.35;letter-spacing:-.01em}
 .nav-confirm-msg{padding:0 22px 20px;font-size:13px;text-align:center;color:var(--text-2);line-height:1.55}
 .nav-confirm-actions{display:flex;gap:8px;padding:0 16px 16px}
-.nav-confirm-btn{flex:1;min-height:44px;border:0;border-radius:13px;background:var(--fill);color:var(--text);font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:transform .16s var(--ease),background .18s}
-.nav-confirm-btn:active{transform:scale(.965)}
+.nav-confirm-btn{flex:1;min-height:44px;border:0;border-radius:var(--r-md);background:var(--fill);color:var(--text);font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:transform .16s var(--ease),background .18s}
+.nav-confirm-btn:active{transform:scale(.97)}
 .nav-confirm-btn.is-confirm{background:var(--accent-button);color:#fff;box-shadow:0 7px 18px color-mix(in srgb,var(--accent) 28%,transparent)}
 
 .stat-row{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin:4px 0 16px}
@@ -1411,7 +1414,7 @@ SOFTWARE.
   /* ---------- 卡密激活门禁 ---------- */
   /* ================= 卡密数据服务（本地持久化 + 模拟异步加载） ================= */
   var DB_KEY='wz_ai_nav_card_db',DEVICE_KEY='wz_ai_nav_device';
-  var SITE_VERSION='20261208.20',SITE_VERSION_KEY='wz_ai_nav_site_version';
+  var SITE_VERSION='20261208.21',SITE_VERSION_KEY='wz_ai_nav_site_version';
   var CARD_APP_VERSION='v2.0 · 3500 卡密';
   var ADMIN_PASS='wz2026admin',ADMIN_KEY='wz_ai_nav_admin';
   var KEEP_KEYS=[DB_KEY,DEVICE_KEY,'wz_ai_nav_trial_start','wz_ai_nav_activated','wz_ai_nav_card','wz_ai_nav_used',FAV_KEY,THEME_KEY,FAV_MAX_KEY,DENSITY_KEY,ACCENT_KEY,SKIN_KEY,CUSTOM_ACCENT_KEY,FB_KEY];
