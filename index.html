@@ -838,7 +838,10 @@ SOFTWARE.
     {id:'you',name:'You.com',short:'YO',latin:1,url:'https://you.com/',c:'#4F46E5',g:'intl',tier:'free',s:'search',note:'隐私友好 · 搜索对话'},
     {id:'duckai',name:'Duck.ai',short:'DA',latin:1,url:'https://duck.ai/',c:'#DE5833',g:'intl',tier:'free',note:'DuckDuckGo · 匿名模型聚合'},
     {id:'replika',name:'Replika',short:'RP',latin:1,url:'https://replika.com/',c:'#7E57C2',g:'intl',tier:'paid',note:'AI 伴侣 · 情感聊天 · 核心功能订阅'},
-    {id:'popai',name:'PopAi',short:'PA',latin:1,url:'https://www.popai.pro/',c:'#20C997',g:'intl',tier:'paid',note:'零一万物 · AI 工作台 · 付费方案为主'}
+    {id:'popai',name:'PopAi',short:'PA',latin:1,url:'https://www.popai.pro/',c:'#20C997',g:'intl',tier:'paid',note:'零一万物 · AI 工作台 · 付费方案为主'},
+    {id:'nomi',name:'Nomi',short:'NO',latin:1,url:'https://nomi.ai/',c:'#8E6CF0',g:'intl',tier:'credit',note:'AI 陪伴 · 长期记忆 · 语音聊天'},
+    {id:'janitor',name:'Janitor AI',short:'JA',latin:1,url:'https://janitorai.com/',c:'#6B7CFF',g:'intl',tier:'free',note:'角色角色扮演 · 自创智能体 · 浏览器直聊'},
+    {id:'andi',name:'Andi',short:'AN',latin:1,url:'https://andisearch.com/',c:'#2AA7E0',g:'intl',tier:'free',s:'search',note:'隐私友好 · 无广告 AI 搜索'}
   ];
   SITES.forEach(function(s){ s.icon=BRAND_ICONS[s.id]||''; });
   var REC_IDS=['ds','doubao','kimi','yuanbao'],NEW_IDS=['chatgpt','gemini','perplexity'];
@@ -1293,7 +1296,7 @@ SOFTWARE.
   /* ---------- 卡密激活门禁 ---------- */
   /* ================= 卡密数据服务（本地持久化 + 模拟异步加载） ================= */
   var DB_KEY='wz_ai_nav_card_db',DEVICE_KEY='wz_ai_nav_device';
-  var SITE_VERSION='20261208.31',SITE_VERSION_KEY='wz_ai_nav_site_version';
+  var SITE_VERSION='20261208.32',SITE_VERSION_KEY='wz_ai_nav_site_version';
   var CARD_APP_VERSION='v2.0 · 3500 卡密';
   var ADMIN_PASS='wz2026admin',ADMIN_KEY='wz_ai_nav_admin';
   var KEEP_KEYS=[DB_KEY,DEVICE_KEY,'wz_ai_nav_trial_start','wz_ai_nav_activated','wz_ai_nav_card','wz_ai_nav_used',FAV_KEY,THEME_KEY,FAV_MAX_KEY,DENSITY_KEY,ACCENT_KEY,CUSTOM_ACCENT_KEY,FB_KEY];
