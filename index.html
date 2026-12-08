@@ -1206,7 +1206,8 @@ SOFTWARE.
   var fbModal=$('feedbackModal'),fbPanel=fbModal&&fbModal.querySelector('.modal-panel');
   var fbNick=$('fbNick'),fbContact=$('fbContact'),fbMessage=$('fbMessage');
   var FB_REPO='https://github.com/wanzuan6767878/ai-nav/issues/new';
-  var FB_ENDPOINT=''; // Formspree 表单提交地址，注册建表后填入，形如 https://formspree.io/f/xxxxxxxx；留空则回退 Issues 提交
+  var FB_ENDPOINT='https://api.web3forms.com/submit'; // Web3Forms 表单提交地址
+  var FB_ACCESS_KEY='aee8a485-00b7-45e9-b6fd-04ada2309ee7'; // Web3Forms 公开 access key，前端可直接使用
   var fbHoneypot=$('fbHoneypot');
   var fbBusy=false;
   function fbCollect(){
@@ -1261,7 +1262,7 @@ SOFTWARE.
     }
     fbBusy=true;
     var btn=$('fbSubmit');btn.disabled=true;btn.textContent='提交中…';
-    var payload={name:f.nick||'匿名',contact:f.contact||'未填写',message:f.msg,time:f.time,user_agent:f.ua,_gotcha:fbHoneypot?fbHoneypot.value:''};
+    var payload={access_key:FB_ACCESS_KEY,name:f.nick||'匿名',email:f.contact||'',message:f.msg,time:f.time,user_agent:f.ua,_gotcha:fbHoneypot?fbHoneypot.value:''};
     fetch(FB_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(payload)})
       .then(function(r){if(!r.ok)throw new Error('http '+r.status);return null;})
       .then(function(){
@@ -1296,7 +1297,7 @@ SOFTWARE.
   /* ---------- 卡密激活门禁 ---------- */
   /* ================= 卡密数据服务（本地持久化 + 模拟异步加载） ================= */
   var DB_KEY='wz_ai_nav_card_db',DEVICE_KEY='wz_ai_nav_device';
-  var SITE_VERSION='20261208.32',SITE_VERSION_KEY='wz_ai_nav_site_version';
+  var SITE_VERSION='20261208.33',SITE_VERSION_KEY='wz_ai_nav_site_version';
   var CARD_APP_VERSION='v2.0 · 3500 卡密';
   var ADMIN_PASS='wz2026admin',ADMIN_KEY='wz_ai_nav_admin';
   var KEEP_KEYS=[DB_KEY,DEVICE_KEY,'wz_ai_nav_trial_start','wz_ai_nav_activated','wz_ai_nav_card','wz_ai_nav_used',FAV_KEY,THEME_KEY,FAV_MAX_KEY,DENSITY_KEY,ACCENT_KEY,CUSTOM_ACCENT_KEY,FB_KEY];
