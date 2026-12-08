@@ -307,7 +307,7 @@ html[data-accent="orange"]{--accent:#d9701a;--accent-press:#b85d12;--accent-butt
 .card-action svg{width:15px;height:15px}
 .card-action.fav.on{color:#d97706}
 .card-action.fav.on svg{fill:currentColor}
-.open-indicator{width:40px;height:40px;display:grid;place-items:center;margin-left:3px;border-radius:10px;color:var(--text-3);background:var(--fill);transition:all .2s var(--ease)}
+.open-indicator{width:40px;height:40px;display:grid;place-items:center;margin-left:3px;border-radius:10px;color:var(--text-3);background:var(--fill);transition:all .2s var(--ease);cursor:pointer}
 .open-indicator svg{width:15px;height:15px}
 .app-card:hover .open-indicator{color:#fff;background:var(--brand);transform:translateX(2px)}
 .app-grid.can-animate .app-card{animation:card-in .55s both;animation-delay:calc(var(--i,0) * 42ms)}
@@ -1127,7 +1127,7 @@ SOFTWARE.
       +'<div class="app-foot">'
         +'<button class="card-action fav'+(fav?' on':'')+'" type="button" data-act="fav" aria-pressed="'+fav+'" aria-label="'+(fav?'取消收藏 ':'收藏 ')+esc(s.name)+'" title="'+(fav?'取消收藏':'收藏常用（最多 3 个）')+'">'+ICON.star+'</button>'
         +'<button class="card-action copy" type="button" data-act="copy" aria-label="复制 '+esc(s.name)+' 网址" title="复制网址">'+ICON.copy+'</button>'
-        +'<span class="open-indicator" aria-hidden="true">'+ICON.arrow+'</span>'
+        +'<span class="open-indicator" role="button" tabindex="0" aria-label="打开 '+esc(s.name)+'">'+ICON.arrow+'</span>'
       +'</div></article>';
   }
   var ABBREV={
@@ -1280,6 +1280,8 @@ SOFTWARE.
   favGrid.addEventListener('click',handleCardAction);
   grid.addEventListener('auxclick',handleCardAux);
   favGrid.addEventListener('auxclick',handleCardAux);
+  grid.addEventListener('keydown',handleCardKey);
+  favGrid.addEventListener('keydown',handleCardKey);
   var dragId=null;
   favGrid.addEventListener('dragstart',function(e){
     var card=e.target.closest('.app-card');if(!card)return;
@@ -1297,11 +1299,30 @@ SOFTWARE.
     favs.splice(ti,0,dragId);saveFavs();render();dragId=null;
   });
   favGrid.addEventListener('dragend',function(){dragId=null;});
+  function openCardConfirm(id){
+    var site=siteById(id);if(!site)return;
+    recordOrigin(id);
+    openConfirmDialog({
+      title:'打开 '+site.name,
+      message:'确认是否打开 '+site.name+'？',
+      confirmText:'打开',
+      cancelText:'取消',
+      onConfirm:function(){openExternal(site.url);}
+    });
+  }
+  function handleCardKey(e){
+    if(e.key!=='Enter'&&e.key!==' ')return;
+    var card=e.target.closest('.app-card');if(!card)return;
+    if(e.target.closest('[data-act]'))return;
+    e.preventDefault();
+    openCardConfirm(card.getAttribute('data-id'));
+  }
   function handleCardAux(e){
     if(e.button!==1)return;
-    var link=e.target.closest('[data-open-site]');
-    if(!link)return;
-    interceptSiteOpen(e,link.getAttribute('data-open-site'));
+    var card=e.target.closest('.app-card');
+    var id=card&&card.getAttribute('data-id');
+    if(!id)return;
+    interceptSiteOpen(e,id);
   }
   function handleCardAction(e){
     var btn=e.target.closest('[data-act]');
@@ -1319,22 +1340,13 @@ SOFTWARE.
       }else if(btn.getAttribute('data-act')==='copy'){copy(site.url);}
       return;
     }
-    var link=e.target.closest('[data-open-site]');
-    if(!link)return;
-    var id=link.getAttribute('data-open-site');
-    /* 中键走程序化开窗；左键先弹 iOS 确认框，确认后再打开站点。 */
-    if(e.button===1){interceptSiteOpen(e,id);return;}
+    var card=e.target.closest('.app-card');
+    var id=card&&card.getAttribute('data-id');
+    if(!id)return;
+    /* 左键（无 Alt）：卡片主体、头像、箭头按钮点击统一先弹 iOS 确认框，确认后再打开站点。 */
     if(e.button!==0||e.altKey)return;
-    var site=recordOrigin(id);
-    if(!site)return;
     e.preventDefault();
-    openConfirmDialog({
-      title:'打开 '+site.name,
-      message:'确认是否打开 '+site.name+'？',
-      confirmText:'打开',
-      cancelText:'取消',
-      onConfirm:function(){openExternal(site.url);}
-    });
+    openCardConfirm(id);
   }
 
   /* ---------- 打开站点：来源记录写入本地存储，统一走开窗兜底链 ---------- */
@@ -1692,7 +1704,7 @@ SOFTWARE.
   /* ---------- 卡密激活门禁 ---------- */
   /* ================= 卡密数据服务（本地持久化 + 模拟异步加载） ================= */
   var DB_KEY='wz_ai_nav_card_db',DEVICE_KEY='wz_ai_nav_device';
-  var SITE_VERSION='20261208.11',SITE_VERSION_KEY='wz_ai_nav_site_version';
+  var SITE_VERSION='20261208.12',SITE_VERSION_KEY='wz_ai_nav_site_version';
   var CARD_APP_VERSION='v2.0 · 3500 卡密';
   var ADMIN_PASS='wz2026admin',ADMIN_KEY='wz_ai_nav_admin';
   var KEEP_KEYS=[DB_KEY,DEVICE_KEY,'wz_ai_nav_trial_start','wz_ai_nav_activated','wz_ai_nav_card','wz_ai_nav_used',FAV_KEY,THEME_KEY,'wz_ai_nav_search_engine','wz_ai_nav_web_engine',HISTORY_KEY,FAV_MAX_KEY,DENSITY_KEY,ACCENT_KEY];
