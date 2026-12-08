@@ -346,6 +346,9 @@ html[data-skin^="bubble-"] .card-action{border-radius:14px}
 .badge::before{content:"";width:4px;height:4px;flex:none;border-radius:50%;background:currentColor;opacity:.65}
 .badge.ok{color:var(--green);background:var(--green-soft)}
 .badge.warn{color:var(--warn);background:var(--warn-soft)}
+.badge.tier-free{color:#1A9E5C;background:#E4F5EC}
+.badge.tier-credit{color:#C77414;background:#FBEFDD}
+.badge.tier-paid{color:#D24B4B;background:#FBE7E7}
 .badge-group{display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-end;max-width:64%}
 .app-name{position:relative;margin:0;font-size:17px;font-weight:680;letter-spacing:-.025em;line-height:1.35}
 .card-link{text-decoration:none}
@@ -746,6 +749,13 @@ textarea.card-input{min-height:120px;padding:10px 12px;resize:vertical;line-heig
 
     <section class="workspace" id="apps" aria-labelledby="viewTitle">
       <div class="section-title"><h2 id="viewTitle">发现 AI</h2><span class="count-badge" id="count" aria-live="polite">13</span></div>
+      <div class="filters" id="filters" role="tablist" aria-label="站点分类筛选">
+        <button class="filter-btn" type="button" data-filter="all" aria-pressed="true">全部<span class="n"></span></button>
+        <button class="filter-btn" type="button" data-filter="free" aria-pressed="false">免费畅聊<span class="n"></span></button>
+        <button class="filter-btn" type="button" data-filter="credit" aria-pressed="false">免费额度<span class="n"></span></button>
+        <button class="filter-btn" type="button" data-filter="paid" aria-pressed="false">付费<span class="n"></span></button>
+        <button class="filter-btn" type="button" data-filter="vpn" aria-pressed="false">需翻墙<span class="n"></span></button>
+      </div>
 
       <div id="mainBlock">
         <div class="collection-head"><h3 id="listHeading">全部应用</h3><span class="line"></span><span class="meta" id="listMeta"></span></div>
@@ -904,39 +914,39 @@ SOFTWARE.
 
   /* 原始 13 个站点、URL、分组与状态均保留。 */
   var SITES = [
-    {id:'ds',name:'DeepSeek',short:'DS',latin:1,url:'https://chat.deepseek.com/',c:'#3D54E3',g:'cn',free:1,note:'国产 · 深度思考 · API 友好'},
-    {id:'qw',name:'通义千问',short:'千问',url:'https://www.qianwen.com/',c:'#615CED',g:'cn',free:1,note:'阿里 · 联网搜索 · 文档解析'},
-    {id:'doubao',name:'豆包',short:'豆包',url:'https://www.doubao.com/chat/',c:'#165DFF',g:'cn',free:1,note:'字节 · 多模态 · 生图'},
-    {id:'yuanbao',name:'腾讯元宝',short:'元宝',url:'https://yuanbao.tencent.com/chat/',c:'#0A6CFF',g:'cn',free:1,note:'腾讯 · 微信生态 · 公众号检索'},
-    {id:'kimi',name:'Kimi',short:'KM',latin:1,url:'https://www.kimi.com/',c:'#3A3AC8',g:'cn',free:1,note:'月之暗面 · 长文档 · 深度研究'},
-    {id:'chatgpt',name:'ChatGPT',short:'GP',latin:1,url:'https://chatgpt.com/',c:'#0B7A5E',g:'intl',free:1,note:'OpenAI · 生态最全'},
-    {id:'claude',name:'Claude',short:'CL',latin:1,url:'https://claude.ai/new',c:'#B4553A',g:'intl',free:1,note:'Anthropic · 长文本 · 代码强'},
-    {id:'gemini',name:'Gemini',short:'GE',latin:1,url:'https://gemini.google.com/app',c:'#2B62D9',g:'intl',free:1,note:'Google · 多模态 · 超长上下文'},
-    {id:'zhipu',name:'智谱清言',short:'智谱',url:'https://chatglm.cn/main/alltoolsdetail',c:'#3859FF',g:'cn',note:'智谱 · GLM · 代码助手'},
-    {id:'yiyan',name:'文心一言',short:'文心',url:'https://yiyan.baidu.com/',c:'#3D57D6',g:'cn',needPlugin:1,note:'百度 · 深度搜索 · 智能体'},
-    {id:'xinghuo',name:'讯飞星火',short:'星火',url:'https://xinghuo.xfyun.cn/desk',c:'#0F62FE',g:'cn',note:'讯飞 · 语音 · 办公问答'},
-    {id:'hailuo',name:'海螺AI',short:'海螺',url:'https://hailuoai.com/',c:'#C24A1E',g:'cn',note:'MiniMax · 视频生成 · 语音克隆'},
-    {id:'perplexity',name:'Perplexity',short:'PX',latin:1,url:'https://www.perplexity.ai/',c:'#20808D',g:'intl',s:'search',note:'AI 搜索 · 引用来源可溯源'},
-    {id:'hunyuan',name:'腾讯混元',short:'混元',url:'https://hunyuan.tencent.com/',c:'#2D7DF0',g:'cn',note:'腾讯 · 对话助手 · 多模态'},
-    {id:'stepfun',name:'阶跃AI',short:'阶跃',url:'https://chat.stepfun.com/',c:'#5B5BF0',g:'cn',note:'阶跃星辰 · 多模态对话'},
-    {id:'tiangong',name:'天工',short:'天工',url:'https://www.tiangong.cn/',c:'#1677FF',g:'cn',note:'昆仑万维 · 智能体对话'},
-    {id:'sensetime',name:'商量',short:'商量',url:'https://chat.sensetime.com/',c:'#FF6A00',g:'cn',note:'商汤 · 语言大模型对话'},
-    {id:'nano',name:'纳米AI',short:'纳米',url:'https://chat.360.cn/',c:'#1F8FE0',g:'cn',s:'search',note:'360 · AI 搜索问答'},
-    {id:'metaso',name:'秘塔搜索',short:'秘塔',url:'https://metaso.cn/',c:'#3E7CFF',g:'cn',s:'search',note:'AI 搜索 · 资料溯源'},
-    {id:'wenxiaobai',name:'问小白',short:'小白',url:'https://www.wenxiaobai.com/',c:'#7A5CFF',g:'cn',note:'搜狐 · AI 对话搭子'},
-    {id:'qwenchat',name:'Qwen Chat',short:'QW',latin:1,url:'https://chat.qwen.ai/',c:'#615CED',g:'intl',note:'阿里开源 · 海外版对话'},
-    {id:'hugging',name:'HuggingChat',short:'HF',latin:1,url:'https://huggingface.co/chat/',c:'#FFD21E',g:'intl',note:'开源模型 · 多模型对话'},
-    {id:'grok',name:'Grok',short:'GK',latin:1,url:'https://grok.com/',c:'#1B1B1B',g:'intl',note:'xAI · 实时对话'},
-    {id:'mistral',name:'Mistral Vibe',short:'MS',latin:1,url:'https://chat.mistral.ai/',c:'#FA5B0F',g:'intl',note:'Mistral · 开源模型对话'},
-    {id:'copilot',name:'Copilot',short:'CP',latin:1,url:'https://copilot.microsoft.com/',c:'#5B5CE6',g:'intl',note:'微软 · 日常 AI 助手'},
-    {id:'poe',name:'Poe',short:'PE',latin:1,url:'https://poe.com/',c:'#7357F0',g:'intl',note:'Quora · 多模型聚合对话'},
-    {id:'character',name:'Character.AI',short:'CA',latin:1,url:'https://character.ai/',c:'#5B8DEF',g:'intl',note:'虚拟角色陪伴对话'},
-    {id:'pi',name:'Pi',short:'PI',latin:1,url:'https://pi.ai/',c:'#12B5A5',g:'intl',note:'Inflection · 自然风格陪伴'},
-    {id:'meta',name:'Meta AI',short:'MA',latin:1,url:'https://meta.ai/',c:'#0866FF',g:'intl',note:'Meta · Llama 对话助手'},
-    {id:'you',name:'You.com',short:'YO',latin:1,url:'https://you.com/',c:'#4F46E5',g:'intl',s:'search',note:'隐私友好 · 搜索对话'},
-    {id:'duckai',name:'Duck.ai',short:'DA',latin:1,url:'https://duck.ai/',c:'#DE5833',g:'intl',note:'DuckDuckGo · 匿名模型聚合'},
-    {id:'replika',name:'Replika',short:'RP',latin:1,url:'https://replika.com/',c:'#7E57C2',g:'intl',note:'AI 伴侣 · 情感聊天'},
-    {id:'popai',name:'PopAi',short:'PA',latin:1,url:'https://www.popai.pro/',c:'#20C997',g:'intl',note:'零一万物 · AI 工作台助手'}
+    {id:'ds',name:'DeepSeek',short:'DS',latin:1,url:'https://chat.deepseek.com/',c:'#3D54E3',g:'cn',tier:'free',free:1,note:'国产 · 深度思考 · API 友好'},
+    {id:'qw',name:'通义千问',short:'千问',url:'https://www.qianwen.com/',c:'#615CED',g:'cn',tier:'free',free:1,note:'阿里 · 联网搜索 · 文档解析'},
+    {id:'doubao',name:'豆包',short:'豆包',url:'https://www.doubao.com/chat/',c:'#165DFF',g:'cn',tier:'free',free:1,note:'字节 · 多模态 · 生图'},
+    {id:'yuanbao',name:'腾讯元宝',short:'元宝',url:'https://yuanbao.tencent.com/chat/',c:'#0A6CFF',g:'cn',tier:'free',free:1,note:'腾讯 · 微信生态 · 公众号检索'},
+    {id:'kimi',name:'Kimi',short:'KM',latin:1,url:'https://www.kimi.com/',c:'#3A3AC8',g:'cn',tier:'free',free:1,note:'月之暗面 · 长文档 · 深度研究'},
+    {id:'chatgpt',name:'ChatGPT',short:'GP',latin:1,url:'https://chatgpt.com/',c:'#0B7A5E',g:'intl',tier:'credit',free:1,note:'OpenAI · 生态最全'},
+    {id:'claude',name:'Claude',short:'CL',latin:1,url:'https://claude.ai/new',c:'#B4553A',g:'intl',tier:'credit',free:1,note:'Anthropic · 长文本 · 代码强'},
+    {id:'gemini',name:'Gemini',short:'GE',latin:1,url:'https://gemini.google.com/app',c:'#2B62D9',g:'intl',tier:'credit',free:1,note:'Google · 多模态 · 超长上下文'},
+    {id:'zhipu',name:'智谱清言',short:'智谱',url:'https://chatglm.cn/main/alltoolsdetail',c:'#3859FF',g:'cn',tier:'free',note:'智谱 · GLM · 代码助手'},
+    {id:'yiyan',name:'文心一言',short:'文心',url:'https://yiyan.baidu.com/',c:'#3D57D6',g:'cn',tier:'free',needPlugin:1,note:'百度 · 深度搜索 · 智能体'},
+    {id:'xinghuo',name:'讯飞星火',short:'星火',url:'https://xinghuo.xfyun.cn/desk',c:'#0F62FE',g:'cn',tier:'free',note:'讯飞 · 语音 · 办公问答'},
+    {id:'hailuo',name:'海螺AI',short:'海螺',url:'https://hailuoai.com/',c:'#C24A1E',g:'cn',tier:'free',note:'MiniMax · 视频生成 · 语音克隆'},
+    {id:'perplexity',name:'Perplexity',short:'PX',latin:1,url:'https://www.perplexity.ai/',c:'#20808D',g:'intl',tier:'credit',s:'search',note:'AI 搜索 · 引用来源可溯源'},
+    {id:'hunyuan',name:'腾讯混元',short:'混元',url:'https://hunyuan.tencent.com/',c:'#2D7DF0',g:'cn',tier:'free',note:'腾讯 · 对话助手 · 多模态'},
+    {id:'stepfun',name:'阶跃AI',short:'阶跃',url:'https://chat.stepfun.com/',c:'#5B5BF0',g:'cn',tier:'free',note:'阶跃星辰 · 多模态对话'},
+    {id:'tiangong',name:'天工',short:'天工',url:'https://www.tiangong.cn/',c:'#1677FF',g:'cn',tier:'free',note:'昆仑万维 · 智能体对话'},
+    {id:'sensetime',name:'商量',short:'商量',url:'https://chat.sensetime.com/',c:'#FF6A00',g:'cn',tier:'free',note:'商汤 · 语言大模型对话'},
+    {id:'nano',name:'纳米AI',short:'纳米',url:'https://chat.360.cn/',c:'#1F8FE0',g:'cn',tier:'free',s:'search',note:'360 · AI 搜索问答'},
+    {id:'metaso',name:'秘塔搜索',short:'秘塔',url:'https://metaso.cn/',c:'#3E7CFF',g:'cn',tier:'free',s:'search',note:'AI 搜索 · 资料溯源'},
+    {id:'wenxiaobai',name:'问小白',short:'小白',url:'https://www.wenxiaobai.com/',c:'#7A5CFF',g:'cn',tier:'free',note:'搜狐 · AI 对话搭子'},
+    {id:'qwenchat',name:'Qwen Chat',short:'QW',latin:1,url:'https://chat.qwen.ai/',c:'#615CED',g:'intl',tier:'free',note:'阿里开源 · 海外版对话'},
+    {id:'hugging',name:'HuggingChat',short:'HF',latin:1,url:'https://huggingface.co/chat/',c:'#FFD21E',g:'intl',tier:'free',note:'开源模型 · 多模型对话'},
+    {id:'grok',name:'Grok',short:'GK',latin:1,url:'https://grok.com/',c:'#1B1B1B',g:'intl',tier:'credit',note:'xAI · 实时对话'},
+    {id:'mistral',name:'Mistral Vibe',short:'MS',latin:1,url:'https://chat.mistral.ai/',c:'#FA5B0F',g:'intl',tier:'free',note:'Mistral · 开源模型对话'},
+    {id:'copilot',name:'Copilot',short:'CP',latin:1,url:'https://copilot.microsoft.com/',c:'#5B5CE6',g:'intl',tier:'free',note:'微软 · 日常 AI 助手'},
+    {id:'poe',name:'Poe',short:'PE',latin:1,url:'https://poe.com/',c:'#7357F0',g:'intl',tier:'credit',note:'Quora · 多模型聚合对话'},
+    {id:'character',name:'Character.AI',short:'CA',latin:1,url:'https://character.ai/',c:'#5B8DEF',g:'intl',tier:'credit',note:'虚拟角色陪伴对话'},
+    {id:'pi',name:'Pi',short:'PI',latin:1,url:'https://pi.ai/',c:'#12B5A5',g:'intl',tier:'free',note:'Inflection · 自然风格陪伴'},
+    {id:'meta',name:'Meta AI',short:'MA',latin:1,url:'https://meta.ai/',c:'#0866FF',g:'intl',tier:'free',note:'Meta · Llama 对话助手'},
+    {id:'you',name:'You.com',short:'YO',latin:1,url:'https://you.com/',c:'#4F46E5',g:'intl',tier:'free',s:'search',note:'隐私友好 · 搜索对话'},
+    {id:'duckai',name:'Duck.ai',short:'DA',latin:1,url:'https://duck.ai/',c:'#DE5833',g:'intl',tier:'free',note:'DuckDuckGo · 匿名模型聚合'},
+    {id:'replika',name:'Replika',short:'RP',latin:1,url:'https://replika.com/',c:'#7E57C2',g:'intl',tier:'credit',note:'AI 伴侣 · 情感聊天'},
+    {id:'popai',name:'PopAi',short:'PA',latin:1,url:'https://www.popai.pro/',c:'#20C997',g:'intl',tier:'credit',note:'零一万物 · AI 工作台助手'}
   ];
   SITES.forEach(function(s){ s.icon=BRAND_ICONS[s.id]||''; });
   var REC_IDS=['ds','doubao','kimi','yuanbao'],NEW_IDS=['chatgpt','gemini','perplexity'];
@@ -968,7 +978,15 @@ SOFTWARE.
   var SKINS=['default'];
   var skin='default';
   var customAccent=storage.get(CUSTOM_ACCENT_KEY,'')||'';
-  var state={firstRender:true};
+  var state={firstRender:true,filter:'all'};
+  var FILTER_LABEL={all:'全部应用',free:'免费畅聊',credit:'免费额度',paid:'付费站点',vpn:'需翻墙'};
+  var FILTER_COUNT={all:SITES.length,free:0,credit:0,paid:0,vpn:0};
+  SITES.forEach(function(s){
+    if(s.tier==='free')FILTER_COUNT.free++;
+    else if(s.tier==='credit')FILTER_COUNT.credit++;
+    else if(s.tier==='paid')FILTER_COUNT.paid++;
+    if(s.g==='intl')FILTER_COUNT.vpn++;
+  });
   var themeMode=storage.get(THEME_KEY,'auto');
   if(['light','dark','auto'].indexOf(themeMode)<0) themeMode='auto';
   /* 打包成手机应用（WebView 壳）时，系统默认关闭多窗口，target=_blank 的链接会被整体忽略；
@@ -1064,10 +1082,18 @@ SOFTWARE.
   else if(mq.addListener) mq.addListener(onSchemeChange);
 
   /* ---------- 卡片渲染 ---------- */
+  function tierBadge(s){
+    if(s.tier==='free')return '<span class="badge tier-free">免费</span>';
+    if(s.tier==='credit')return '<span class="badge tier-credit">免费额度</span>';
+    if(s.tier==='paid')return '<span class="badge tier-paid">付费</span>';
+    return '';
+  }
   function badgeHTML(s){
     if(s.needPlugin) return '<span class="badge">增强需脚本</span>';
-    if(s.g==='intl') return '<span class="badge-group"><span class="badge">官网直达</span><span class="badge warn">需特殊网络</span></span>';
-    return '<span class="badge">官网直达</span>';
+    var inner=['<span class="badge">官网直达</span>'];
+    if(s.g==='intl')inner.push('<span class="badge warn">需特殊网络</span>');
+    inner.push(tierBadge(s));
+    return '<span class="badge-group">'+inner.join('')+'</span>';
   }
   function iconHTML(s){
     if(s.icon) return '<img src="'+esc(s.icon)+'" alt="" width="31" height="31" draggable="false">';
@@ -1084,18 +1110,31 @@ SOFTWARE.
         +'<span class="open-indicator" role="button" tabindex="0" aria-label="打开 '+esc(s.name)+'">'+ICON.arrow+'</span>'
       +'</div></article>';
   }
+  function applyFilter(){
+    var f=state.filter;
+    if(f==='free')return SITES.filter(function(s){return s.tier==='free';});
+    if(f==='credit')return SITES.filter(function(s){return s.tier==='credit';});
+    if(f==='paid')return SITES.filter(function(s){return s.tier==='paid';});
+    if(f==='vpn')return SITES.filter(function(s){return s.g==='intl';});
+    return SITES;
+  }
   var gridSignature='';
   function render(){
-    var list=SITES;
+    var list=applyFilter();
     $('viewTitle').textContent='发现 AI';
     $('count').textContent=list.length;
-    $('listHeading').textContent='全部应用';
+    $('listHeading').textContent=FILTER_LABEL[state.filter];
     $('listMeta').textContent='';
-    mainBlock.hidden=list.length===0;
+    mainBlock.hidden=false;
+    document.querySelectorAll('#filters .filter-btn').forEach(function(btn){
+      var on=btn.dataset.filter===state.filter;
+      btn.setAttribute('aria-pressed',on?'true':'false');
+      var n=btn.querySelector('.n');if(n)n.textContent=FILTER_COUNT[btn.dataset.filter];
+    });
     var sig=list.map(function(s){return s.id;}).join(',');
     if(sig!==gridSignature){
       gridSignature=sig;
-      grid.innerHTML=list.map(function(s,i){return cardHTML(s,i);}).join('');
+      grid.innerHTML=list.length?list.map(function(s,i){return cardHTML(s,i);}).join(''):'<div class="empty">该分类下暂无站点</div>';
       if(state.firstRender){
         state.firstRender=false;
         setTimeout(function(){document.querySelectorAll('.app-grid.can-animate').forEach(function(g){g.classList.remove('can-animate');});},850);
@@ -1124,6 +1163,14 @@ SOFTWARE.
   grid.addEventListener('click',handleCardAction);
   grid.addEventListener('auxclick',handleCardAux);
   grid.addEventListener('keydown',handleCardKey);
+  var filtersBar=$('filters');
+  if(filtersBar){
+    filtersBar.addEventListener('click',function(e){
+      var btn=e.target.closest('.filter-btn');if(!btn)return;
+      state.filter=btn.dataset.filter;
+      render();
+    });
+  }
   function openCardConfirm(id){
     var site=siteById(id);if(!site)return;
     recordOrigin(id);
@@ -1259,7 +1306,7 @@ SOFTWARE.
   /* ---------- 卡密激活门禁 ---------- */
   /* ================= 卡密数据服务（本地持久化 + 模拟异步加载） ================= */
   var DB_KEY='wz_ai_nav_card_db',DEVICE_KEY='wz_ai_nav_device';
-  var SITE_VERSION='20261208.17',SITE_VERSION_KEY='wz_ai_nav_site_version';
+  var SITE_VERSION='20261208.18',SITE_VERSION_KEY='wz_ai_nav_site_version';
   var CARD_APP_VERSION='v2.0 · 3500 卡密';
   var ADMIN_PASS='wz2026admin',ADMIN_KEY='wz_ai_nav_admin';
   var KEEP_KEYS=[DB_KEY,DEVICE_KEY,'wz_ai_nav_trial_start','wz_ai_nav_activated','wz_ai_nav_card','wz_ai_nav_used',FAV_KEY,THEME_KEY,FAV_MAX_KEY,DENSITY_KEY,ACCENT_KEY,SKIN_KEY,CUSTOM_ACCENT_KEY];
