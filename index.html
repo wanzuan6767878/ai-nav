@@ -645,7 +645,6 @@ textarea.card-input{min-height:120px;padding:10px 12px;resize:vertical;line-heig
   </main>
 </div>
 
-<div class="toast" id="toast" role="status" aria-live="polite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.2 4.2L19 7"></path></svg><span id="toastText"></span></div>
 
 <div class="modal" id="helpModal" hidden="">
   <div class="modal-backdrop" data-close-help=""></div>
@@ -859,7 +858,6 @@ SOFTWARE.
   var $ = function(id){ return document.getElementById(id); };
   var root=document.documentElement;
   var grid=$('grid'),mainBlock=$('mainBlock');
-  var toastEl=$('toast'),toastText=$('toastText');
   var FAV_KEY='wz_ai_nav_fav',FAV_MAX_KEY='wz_ai_nav_fav_max',THEME_KEY='wz_ai_nav_theme';
   var storage={
     get:function(k,fallback){try{var v=localStorage.getItem(k);return v===null?fallback:v;}catch(e){return fallback;}},
@@ -891,8 +889,7 @@ SOFTWARE.
   /* 触屏设备一律按壳处理，不依赖视口宽度：避免手表视口宽度上报偏大、UA 又无壳标识时误走桌面新开标签，被系统忽略。 */
   var shellMode=isAppShell||isTouch||narrow;
   var linkTarget=shellMode?'_self':'_blank';
-  var mq=window.matchMedia('(prefers-color-scheme:dark)');
-  var toastTimer=null;
+  var mq=window.matchMedia?window.matchMedia('(prefers-color-scheme:dark)'):{matches:false};
 
   function esc(s){
     return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});
@@ -900,11 +897,6 @@ SOFTWARE.
   function host(u){try{return new URL(u).hostname.replace(/^www\./,'');}catch(e){return u;}}
   function siteById(id){for(var i=0;i<SITES.length;i++) if(SITES[i].id===id) return SITES[i];return null;}
   function currentTheme(){return themeMode==='auto'?(mq.matches?'dark':'light'):themeMode;}
-  function toast(msg){
-    toastText.textContent=msg;toastEl.classList.add('show');
-    if(toastTimer) clearTimeout(toastTimer);
-    toastTimer=setTimeout(function(){toastEl.classList.remove('show');},1900);
-  }
 
   /* ---------- 主题：沿用原脚本的浅 / 深 / 跟随系统循环 ---------- */
   function applyTheme(){
@@ -1061,7 +1053,7 @@ SOFTWARE.
     var card=e.target.closest('.app-card');
     var id=card&&card.getAttribute('data-id');
     if(!id)return;
-    if(!isTouch&&(e.button!==0||e.altKey))return;
+    if(!isTouch&&(e.button!==0||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey))return;
     actionLock=true;lastActionAt=now;
     setTimeout(function(){actionLock=false;},600);
     if(e.cancelable)e.preventDefault();
@@ -1291,7 +1283,7 @@ SOFTWARE.
   /* ---------- 卡密激活门禁 ---------- */
   /* ================= 卡密数据服务（本地持久化 + 模拟异步加载） ================= */
   var DB_KEY='wz_ai_nav_card_db',DEVICE_KEY='wz_ai_nav_device';
-  var SITE_VERSION='20261208.34',SITE_VERSION_KEY='wz_ai_nav_site_version';
+  var SITE_VERSION='20261209.35',SITE_VERSION_KEY='wz_ai_nav_site_version';
   var CARD_APP_VERSION='v2.0 · 3500 卡密';
   var ADMIN_PASS='wz2026admin',ADMIN_KEY='wz_ai_nav_admin';
   var KEEP_KEYS=[DB_KEY,DEVICE_KEY,'wz_ai_nav_trial_start','wz_ai_nav_activated','wz_ai_nav_card','wz_ai_nav_used',FAV_KEY,THEME_KEY,FAV_MAX_KEY,DENSITY_KEY,ACCENT_KEY,CUSTOM_ACCENT_KEY,FB_KEY];
@@ -1299,10 +1291,12 @@ SOFTWARE.
   function checkFreshCache(){
     var last=storage.get(SITE_VERSION_KEY,null);
     if(last===SITE_VERSION)return;
-    for(var i=localStorage.length-1;i>=0;i--){
-      var k=localStorage.key(i);
-      if(k&&KEEP_KEYS.indexOf(k)<0&&k!==SITE_VERSION_KEY)localStorage.removeItem(k);
-    }
+    try{
+      for(var i=localStorage.length-1;i>=0;i--){
+        var k=localStorage.key(i);
+        if(k&&KEEP_KEYS.indexOf(k)<0&&k!==SITE_VERSION_KEY)localStorage.removeItem(k);
+      }
+    }catch(e){}
     storage.set(SITE_VERSION_KEY,SITE_VERSION);
     siteUpdated=last!==null;
   }
@@ -1374,12 +1368,12 @@ SOFTWARE.
   }
   function saveCards(records){storage.set(DB_KEY,JSON.stringify(records));}
   function findRecord(records,code){var norm=normalizeCard(code);return records.find(function(r){return normalizeCard(r.code)===norm;})||null;}
-  function cardDurationText(type){var t=CARD_TYPES[type];return t.ms===null?'永久':(t.label);}
+  function cardDurationText(type){var t=CARD_TYPES[type]||CARD_TYPES.day;return t.ms===null?'永久':(t.label);}
   function remainingText(rec){
     if(rec.type==='permanent') return '永久';
     if(!rec.expiresAt) return '—';
     var ms=new Date(rec.expiresAt).getTime()-Date.now();
-    if(ms<=0) return '已过期';
+    if(isNaN(ms)||ms<=0) return '已过期';
     var m=Math.floor(ms/60000),d=Math.floor(m/1440);
     return d>0?d+' 天 '+ (m%1440)+' 小时':(m>0?m+' 分钟':'不足 1 分钟');
   }
@@ -1427,7 +1421,7 @@ SOFTWARE.
     var rec=findRecord(gateRecords,code);
     if(!rec)return true;
     if(rec.status==='disabled'||rec.status==='expired'||rec.status==='unbound')return false;
-    if(rec.expiresAt&&Date.now()>Number(rec.expiresAt))return false;
+    if(rec.expiresAt){var exp=+new Date(rec.expiresAt).getTime();if(!isNaN(exp)&&Date.now()>exp)return false;}
     return true;
   }
   function gateStatus(){
@@ -1519,7 +1513,7 @@ SOFTWARE.
   var isAdmin=storage.get(ADMIN_KEY,'')==='1';
   var mMask=$('manageMask'),mLoading=$('manageLoading'),mError=$('manageError'),mPanel=$('managePanel');
   function fmtTime(iso){if(!iso)return '—';var d=new Date(iso);return d.toLocaleString('zh-CN',{hour12:false});}
-  function maskCode(code){return code.slice(0,8)+'****-****';}
+  function maskCode(code){return String(code||'').slice(0,8)+'****-****';}
   function createModal(opts){
     var mask=document.createElement('div');mask.className='card-modal-mask';
     var modal=document.createElement('div');modal.className='card-modal';
@@ -1586,10 +1580,10 @@ SOFTWARE.
       return;
     }
     var rows=[
-      ['卡密',maskCode(rec.code)],
+      ['卡密',esc(maskCode(rec.code))],
       ['类型',CARD_TYPES[rec.type].label],
       ['状态',CARD_STATUS[rec.status]],
-      ['绑定设备',rec.boundDevice||'未绑定'],
+      ['绑定设备',esc(rec.boundDevice||'未绑定')],
       ['到期 / 剩余',(rec.expiresAt?fmtTime(rec.expiresAt):'永久')+' · 剩余 '+remainingText(rec)]
     ];
     wrap.innerHTML='<table class="card-table"><tbody>'+rows.map(function(r){return '<tr><td>'+r[0]+'</td><td class="mono">'+r[1]+'</td></tr>';}).join('')+'</tbody></table>';
@@ -1622,8 +1616,8 @@ SOFTWARE.
     var wrap=$('tableWrap');
     if(!list.length){wrap.innerHTML='<div class="card-empty">暂无符合条件的卡密</div>';$('pager').innerHTML='';return;}
     var rows=page.rows.map(function(r){
-      var bound=r.boundDevice||'—',exp=r.expiresAt?fmtTime(r.expiresAt):'永久';
-      return '<tr><td class="mono">'+maskCode(r.code)+'</td><td>'+CARD_TYPES[r.type].label+'</td><td>'+tagHtml(r.status)+'</td><td>'+bound+'</td><td>'+exp+'<br><span style="color:var(--text-3);font-size:11px">剩余：'+remainingText(r)+'</span></td><td><button class="card-btn" data-act="detail" data-code="'+r.code+'">详情</button> <button class="card-btn" data-act="unbind" data-code="'+r.code+'">解绑</button></td></tr>';
+      var bound=esc(r.boundDevice||'—'),exp=r.expiresAt?fmtTime(r.expiresAt):'永久';
+      return '<tr><td class="mono">'+esc(maskCode(r.code))+'</td><td>'+CARD_TYPES[r.type].label+'</td><td>'+tagHtml(r.status)+'</td><td>'+bound+'</td><td>'+exp+'<br><span style="color:var(--text-3);font-size:11px">剩余：'+remainingText(r)+'</span></td><td><button class="card-btn" data-act="detail" data-code="'+esc(r.code)+'">详情</button> <button class="card-btn" data-act="unbind" data-code="'+esc(r.code)+'">解绑</button></td></tr>';
     }).join('');
     wrap.innerHTML='<table class="card-table"><thead><tr><th>卡密</th><th>类型</th><th>状态</th><th>绑定设备</th><th>到期 / 剩余</th><th>操作</th></tr></thead><tbody>'+rows+'</tbody></table>';
     $('pager').innerHTML='<span class="pager-info">第 '+page.page+' / '+page.pages+' 页 · 共 '+page.total+' 条</span><div class="pager-btns"><button class="btn" id="prevPage" '+(page.page<=1?'disabled':'')+'>上一页</button><button class="btn" id="nextPage" '+(page.page>=page.pages?'disabled':'')+'>下一页</button></div>';
@@ -1643,13 +1637,13 @@ SOFTWARE.
         '<div class="detail-item"><span>类型</span><b>'+CARD_TYPES[rec.type].label+'</b></div>'+
         '<div class="detail-item"><span>时长</span><b>'+cardDurationText(rec.type)+'</b></div>'+
         '<div class="detail-item"><span>状态</span>'+tagHtml(rec.status)+'</div>'+
-        '<div class="detail-item"><span>绑定设备</span><b>'+(rec.boundDevice||'未绑定')+'</b></div>'+
+        '<div class="detail-item"><span>绑定设备</span><b>'+esc(rec.boundDevice||'未绑定')+'</b></div>'+
         '<div class="detail-item"><span>创建时间</span><b>'+fmtTime(rec.createdAt)+'</b></div>'+
         '<div class="detail-item"><span>使用时间</span><b>'+fmtTime(rec.activatedAt)+'</b></div>'+
         '<div class="detail-item"><span>到期时间</span><b>'+fmtTime(rec.expiresAt)+'</b></div>'+
         '<div class="detail-item"><span>剩余时长</span><b>'+remainingText(rec)+'</b></div>'+
         '<div class="detail-item"><span>解绑次数</span><b>'+rec.unbindCount+'</b></div>';
-      hist.innerHTML='<div class="detail-item"><span>使用记录</span></div>'+(rec.history||[]).map(function(h){return '<div class="detail-history-line">'+fmtTime(h.at)+' · '+h.action+' · '+h.detail+'</div>';}).join('');
+      hist.innerHTML='<div class="detail-item"><span>使用记录</span></div>'+(rec.history||[]).map(function(h){return '<div class="detail-history-line">'+fmtTime(h.at)+' · '+esc(h.action||'')+' · '+esc(h.detail||'')+'</div>';}).join('');
       var tg=body.querySelector('#toggleMask');if(tg)tg.addEventListener('click',function(){shown.v=!shown.v;draw();});
     }
     body.appendChild(grid);body.appendChild(hist);draw();
@@ -1666,7 +1660,7 @@ SOFTWARE.
     else if(rec.status==='expired')reason='卡密已过期，无需解绑';
     else if(rec.status==='disabled')reason='卡密已禁用';
     if(reason){toast(reason,'error');return;}
-    var m=createModal({title:'确认解绑',body:'<p>确定解除卡密 <b class="mono">'+maskCode(rec.code)+'</b> 与当前设备的绑定吗？解绑后卡密不会恢复为未使用，仍不可再次激活。</p>',buttons:[
+    var m=createModal({title:'确认解绑',body:'<p>确定解除卡密 <b class="mono">'+esc(maskCode(rec.code))+'</b> 与当前设备的绑定吗？解绑后卡密不会恢复为未使用，仍不可再次激活。</p>',buttons:[
       {label:'取消',onClick:function(btn,mask){mask.classList.remove('is-open');setTimeout(function(){mask.remove();},240);}},
       {label:'确认解绑',onClick:function(btn,mask){
         btn.disabled=true;btn.textContent='解绑中…';
