@@ -18,9 +18,6 @@
     var dark=m==='dark'||(m==='auto'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme:dark)').matches);
     document.documentElement.dataset.mode=m;
     document.documentElement.dataset.theme=dark?'dark':'light';
-    var s=localStorage.getItem('wz_ai_nav_skin');
-    var skins=['default','mono','bubble-pink','bubble-blue','bubble-purple','bubble-sky','bubble-green','bubble-orange'];
-    document.documentElement.dataset.skin=skins.indexOf(s)>=0?s:'default';
   }catch(e){}
 })();
 </script>
@@ -30,10 +27,10 @@
 :root{
   --font:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","PingFang SC","Hiragino Sans GB","Helvetica Neue","Microsoft YaHei",sans-serif;
   --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
-  --bg:#edf2f8;
-  --text:#0d1626;
-  --text-2:rgba(38,51,72,.76);
-  --text-3:#56626f;
+  --bg:#f1f4fb;
+  --text:#1b1d24;
+  --text-2:rgba(34,38,52,.72);
+  --text-3:#666d7e;
 
   --accent:#0062d6;
   --accent-press:#0052b3;
@@ -44,24 +41,24 @@
   --green-soft:rgba(37,190,116,.12);
   --warn:#8f4d06;
   --warn-soft:rgba(255,149,0,.13);
-  --glass:rgba(255,255,255,.58);
-  --glass-strong:rgba(255,255,255,.80);
-  --card:rgba(255,255,255,.62);
-  --card-solid:#f7f9fc;
-  --card-hover:rgba(255,255,255,.86);
-  --fill:rgba(108,124,150,.10);
-  --fill-strong:rgba(108,124,150,.16);
-  --hairline:rgba(255,255,255,.76);
-  --line:rgba(42,67,99,.10);
-  --line-strong:rgba(42,67,99,.16);
-  --shadow-sm:0 1px 2px rgba(28,48,78,.04),0 8px 24px rgba(28,48,78,.05);
-  --shadow-card:inset 0 1px 0 rgba(255,255,255,.82),0 12px 36px rgba(32,57,91,.07);
-  --shadow-float:inset 0 1px 0 rgba(255,255,255,.9),0 24px 70px rgba(28,58,99,.16),0 3px 10px rgba(28,58,99,.05);
+  --glass:rgba(255,255,255,.66);
+  --glass-strong:rgba(255,255,255,.88);
+  --card:rgba(255,255,255,.74);
+  --card-solid:#ffffff;
+  --card-hover:rgba(255,255,255,.94);
+  --fill:rgba(120,118,150,.10);
+  --fill-strong:rgba(120,118,150,.16);
+  --hairline:rgba(255,255,255,.82);
+  --line:rgba(120,118,150,.10);
+  --line-strong:rgba(120,118,150,.16);
+  --shadow-sm:0 1px 2px rgba(40,44,72,.05),0 8px 24px rgba(40,44,72,.06);
+  --shadow-card:inset 0 1px 0 rgba(255,255,255,.9),0 14px 30px rgba(96,108,168,.14);
+  --shadow-float:inset 0 1px 0 rgba(255,255,255,.95),0 24px 70px rgba(60,66,110,.18),0 3px 10px rgba(60,66,110,.06);
   --ease:cubic-bezier(.22,1,.36,1);
   --spring:cubic-bezier(.32,.72,.4,1);
-  --r-lg:22px;
-  --r-md:12px;
-  --r-sm:9px;
+  --r-lg:26px;
+  --r-md:13px;
+  --r-sm:10px;
   color-scheme:light;
 }
 html[data-theme="dark"]{
@@ -161,16 +158,10 @@ html[data-theme="dark"] .noise{mix-blend-mode:screen;opacity:.025}
 .theme-btn .theme-label{min-width:28px;text-align:left}
 
 .hero{max-width:900px;margin:0 auto;padding:70px 0 36px;text-align:center}
-.eyebrow{display:inline-flex;align-items:center;gap:9px;margin-bottom:18px;color:var(--text-2);font-size:10px;font-weight:650;letter-spacing:.19em;text-transform:uppercase}
-.eyebrow::before,.eyebrow::after{content:"";width:24px;height:1px;background:linear-gradient(90deg,transparent,var(--line-strong))}
+.eyebrow{display:inline-flex;align-items:center;gap:9px;margin-bottom:18px;color:var(--text-3);font-size:12px;font-weight:600;letter-spacing:.08em}
+.eyebrow::before,.eyebrow::after{content:"";width:22px;height:1px;background:var(--line-strong)}
 .eyebrow::after{transform:scaleX(-1)}
-.eyebrow svg{width:13px;height:13px;color:var(--accent)}
-.hero h1{margin:0;font-size:clamp(40px,5.2vw,66px);font-weight:720;line-height:1.08;letter-spacing:-.058em}
-.hero h1 .gradient{
-  background:linear-gradient(105deg,var(--accent) 0%,#1391cf 52%,#14877a 110%);
-  -webkit-background-clip:text;background-clip:text;color:transparent;
-}
-html[data-theme="dark"] .hero h1 .gradient{background:linear-gradient(105deg,#70b7ff,#5ad6ef 55%,#62ddc6);-webkit-background-clip:text;background-clip:text}
+.hero h1{margin:0;font-size:clamp(38px,5vw,60px);font-weight:700;line-height:1.12;letter-spacing:-.04em;color:var(--text)}
 .hero-subtitle{max-width:590px;margin:18px auto 0;color:var(--text-2);font-size:15.5px;line-height:1.75;letter-spacing:.005em}
 
 
@@ -221,44 +212,6 @@ html[data-density="compact"] .app-name{font-size:14px}
 html[data-accent="green"]{--accent:#0f8a5f;--accent-press:#0b7350;--accent-button:#0f8a5f;--accent-button-press:#0b7350;--accent-soft:rgba(15,138,95,.12)}
 html[data-accent="purple"]{--accent:#6d5bd0;--accent-press:#5848b8;--accent-button:#6d5bd0;--accent-button-press:#5848b8;--accent-soft:rgba(109,91,208,.12)}
 html[data-accent="orange"]{--accent:#d9701a;--accent-press:#b85d12;--accent-button:#d9701a;--accent-button-press:#b85d12;--accent-soft:rgba(217,112,26,.12)}
-
-/* ---------- 皮肤：黑白触感 ---------- */
-html[data-skin="mono"]{
-  --bg:#ececec;--text:#141414;--text-2:rgba(20,20,20,.72);--text-3:#5c5c5c;
-  --glass:rgba(255,255,255,.72);--glass-strong:rgba(255,255,255,.92);
-  --card:rgba(255,255,255,.80);--card-solid:#fafafa;--card-hover:#ffffff;
-  --fill:rgba(20,20,20,.08);--fill-strong:rgba(20,20,20,.14);
-  --hairline:rgba(255,255,255,.9);--line:rgba(20,20,20,.12);--line-strong:rgba(20,20,20,.18);
-  --accent:#161616;--accent-press:#000000;--accent-button:#161616;--accent-button-press:#000000;--accent-soft:rgba(20,20,20,.10);
-  --shadow-sm:inset 0 1px 0 rgba(255,255,255,.9),0 6px 16px rgba(0,0,0,.10);
-  --shadow-card:inset 0 1px 0 rgba(255,255,255,.95),0 10px 24px rgba(0,0,0,.12);
-  --shadow-float:inset 0 1px 0 rgba(255,255,255,.95),0 20px 50px rgba(0,0,0,.18);
-  --radius-card:20px;
-}
-html[data-skin="mono"] .app-card{border:1px solid rgba(0,0,0,.13);border-radius:var(--radius-card);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 8px 18px rgba(0,0,0,.12)}
-html[data-skin="mono"] .app-card:hover{border-color:rgba(0,0,0,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 14px 28px rgba(0,0,0,.16)}
-html[data-skin="mono"] .app-card:active{box-shadow:inset 0 2px 7px rgba(0,0,0,.15),inset 0 -1px 0 rgba(255,255,255,.7)}
-html[data-skin="mono"] .card-action{border:1px solid rgba(0,0,0,.12);background:rgba(255,255,255,.85)}
-html[data-skin="mono"] .card-action:active{box-shadow:inset 0 2px 5px rgba(0,0,0,.18)}
-
-/* ---------- 皮肤：马卡龙气泡（共享基底 + 单色覆盖） ---------- */
-html[data-skin^="bubble-"]{
-  --text:#2b2735;--text-2:rgba(43,39,53,.72);--text-3:#7a7288;
-  --glass:rgba(255,255,255,.66);--glass-strong:rgba(255,255,255,.86);
-  --card:rgba(255,255,255,.74);--card-solid:#ffffff;--card-hover:rgba(255,255,255,.94);
-  --fill:rgba(120,118,150,.10);--fill-strong:rgba(120,118,150,.16);
-  --hairline:rgba(255,255,255,.82);--line:rgba(120,118,150,.10);--line-strong:rgba(120,118,150,.16);
-  --radius-card:26px;
-}
-html[data-skin="bubble-pink"]{--bg:#fff1f6;--accent:#f472b6;--accent-press:#e055a0;--accent-button:#f472b6;--accent-button-press:#e055a0;--accent-soft:rgba(244,114,182,.15);--bubble-shadow:rgba(244,114,182,.20)}
-html[data-skin="bubble-blue"]{--bg:#eef4ff;--accent:#60a5fa;--accent-press:#3b82e6;--accent-button:#60a5fa;--accent-button-press:#3b82e6;--accent-soft:rgba(96,165,250,.15);--bubble-shadow:rgba(96,165,250,.20)}
-html[data-skin="bubble-purple"]{--bg:#f3efff;--accent:#a78bfa;--accent-press:#8b6ee6;--accent-button:#a78bfa;--accent-button-press:#8b6ee6;--accent-soft:rgba(167,139,250,.15);--bubble-shadow:rgba(167,139,250,.20)}
-html[data-skin="bubble-sky"]{--bg:#ecf7ff;--accent:#38bdf8;--accent-press:#16a3e0;--accent-button:#38bdf8;--accent-button-press:#16a3e0;--accent-soft:rgba(56,189,248,.15);--bubble-shadow:rgba(56,189,248,.20)}
-html[data-skin="bubble-green"]{--bg:#effaf1;--accent:#34c78c;--accent-press:#22ab75;--accent-button:#34c78c;--accent-button-press:#22ab75;--accent-soft:rgba(52,199,140,.15);--bubble-shadow:rgba(52,199,140,.20)}
-html[data-skin="bubble-orange"]{--bg:#fff5ec;--accent:#fb923c;--accent-press:#ef7d22;--accent-button:#fb923c;--accent-button-press:#ef7d22;--accent-soft:rgba(251,146,60,.15);--bubble-shadow:rgba(251,146,60,.20)}
-html[data-skin^="bubble-"] .app-card{border-radius:var(--radius-card);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 14px 30px var(--bubble-shadow,rgba(150,150,180,.16))}
-html[data-skin^="bubble-"] .app-card:hover{box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 18px 38px var(--bubble-shadow,rgba(150,150,180,.22))}
-html[data-skin^="bubble-"] .card-action{border-radius:14px}
 
 /* ---------- 全局按压触感 ---------- */
 .app-card,.card-action,.filter-btn,.accent-dot,.theme-choice,.density-seg button{transition:transform .12s var(--ease),background .18s,color .18s,border-color .18s,box-shadow .18s}
@@ -638,7 +591,7 @@ textarea.card-input{min-height:120px;padding:10px 12px;resize:vertical;line-heig
       <span class="brand-mark" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2c.7 4.9 3.9 8.1 8.8 8.8-4.9.7-8.1 3.9-8.8 8.8-.7-4.9-3.9-8.1-8.8-8.8 4.9-.7 8.1-3.9 8.8-8.8Z"></path><path d="M19 2.8v3.1M17.45 4.35h3.1" stroke-width="1.5"></path></svg>
       </span>
-      <span><span class="brand-name">玩转 AI</span><span class="brand-sub">YOUR AI UNIVERSE</span></span>
+      <span><span class="brand-name">玩转 AI</span><span class="brand-sub">AI 工具导航</span></span>
     </div>
     <div class="top-spacer"></div>
     <span class="local-status"><i></i>本地可用 · 无需联网</span>
@@ -655,9 +608,9 @@ textarea.card-input{min-height:120px;padding:10px 12px;resize:vertical;line-heig
 
   <main id="main">
     <section class="hero" aria-labelledby="heroTitle">
-      <div class="eyebrow"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5c.6 5.3 4.2 8.9 9.5 9.5-5.3.6-8.9 4.2-9.5 9.5-.6-5.3-4.2-8.9-9.5-9.5 5.3-.6 8.9-4.2 9.5-9.5Z"></path></svg>AI DIRECTORY</div>
-      <h1 id="heroTitle">所有 AI，<span class="gradient">于此相遇。</span></h1>
-      <p class="hero-subtitle">主流 AI 一站直达，点开卡片即可打开官网。<br class="desktop-break">一个安静、顺手的灵感入口。</p>
+      <div class="eyebrow">AI 导航 · 一站直达</div>
+      <h1 id="heroTitle">常用 AI，随手打开。</h1>
+      <p class="hero-subtitle">主流 AI 平台都收在这里，点开卡片、确认后即可前往官网。<br class="desktop-break">一个安静顺手的入口。</p>
     </section>
 
     <section class="workspace" id="apps" aria-labelledby="viewTitle">
@@ -908,11 +861,9 @@ SOFTWARE.
     parse:function(k,fallback){try{return JSON.parse(this.get(k,''));}catch(e){return fallback;}}
   };
   var FAV_MAX=Math.max(1,Number(storage.get(FAV_MAX_KEY,'12'))||12);
-  var DENSITY_KEY='wz_ai_nav_density',ACCENT_KEY='wz_ai_nav_accent',SKIN_KEY='wz_ai_nav_skin',CUSTOM_ACCENT_KEY='wz_ai_nav_custom_accent';
+  var DENSITY_KEY='wz_ai_nav_density',ACCENT_KEY='wz_ai_nav_accent',CUSTOM_ACCENT_KEY='wz_ai_nav_custom_accent';
   var density=storage.get(DENSITY_KEY,'comfortable');
   var accent=storage.get(ACCENT_KEY,'blue');
-  var SKINS=['default'];
-  var skin='default';
   var customAccent=storage.get(CUSTOM_ACCENT_KEY,'')||'';
   var state={firstRender:true,filter:'all'};
   var FILTER_LABEL={all:'全部应用',free:'免费畅聊',credit:'免费额度',paid:'付费站点',vpn:'需翻墙'};
@@ -995,10 +946,8 @@ SOFTWARE.
   function applyAppearance(){
     document.documentElement.dataset.density=density;
     document.documentElement.dataset.accent=accent;
-    document.documentElement.dataset.skin=skin;
     document.querySelectorAll('[data-density]').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-density')===density?'true':'false');});
     document.querySelectorAll('[data-accent]').forEach(function(b){b.setAttribute('aria-pressed',(!customAccent&&b.getAttribute('data-accent')===accent)?'true':'false');});
-    document.querySelectorAll('[data-skin]').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-skin')===skin?'true':'false');});
     applyCustomAccent();
   }
   document.querySelectorAll('[data-density]').forEach(function(b){
@@ -1167,10 +1116,7 @@ SOFTWARE.
     return 'file:///'+name;
   }
   function openExternal(url){
-    /* window.open 优先；被拦截再临时链接点击；最后当前页导航兜底，保证不会原地卡住。 */
-    var opened=null;
-    try{opened=window.open(url,linkTarget);}catch(err){opened=null;}
-    if(opened)return;
+    /* 确认回调处在用户手势内：先临时链接点击（各浏览器/WebView 最稳）；被拦截再当前页导航兜底，避免原地卡住。 */
     try{
       var a=document.createElement('a');
       a.href=url;a.target=linkTarget;if(!shellMode)a.rel='noopener noreferrer';
@@ -1314,10 +1260,10 @@ SOFTWARE.
   /* ---------- 卡密激活门禁 ---------- */
   /* ================= 卡密数据服务（本地持久化 + 模拟异步加载） ================= */
   var DB_KEY='wz_ai_nav_card_db',DEVICE_KEY='wz_ai_nav_device';
-  var SITE_VERSION='20261208.22',SITE_VERSION_KEY='wz_ai_nav_site_version';
+  var SITE_VERSION='20261208.23',SITE_VERSION_KEY='wz_ai_nav_site_version';
   var CARD_APP_VERSION='v2.0 · 3500 卡密';
   var ADMIN_PASS='wz2026admin',ADMIN_KEY='wz_ai_nav_admin';
-  var KEEP_KEYS=[DB_KEY,DEVICE_KEY,'wz_ai_nav_trial_start','wz_ai_nav_activated','wz_ai_nav_card','wz_ai_nav_used',FAV_KEY,THEME_KEY,FAV_MAX_KEY,DENSITY_KEY,ACCENT_KEY,SKIN_KEY,CUSTOM_ACCENT_KEY,FB_KEY];
+  var KEEP_KEYS=[DB_KEY,DEVICE_KEY,'wz_ai_nav_trial_start','wz_ai_nav_activated','wz_ai_nav_card','wz_ai_nav_used',FAV_KEY,THEME_KEY,FAV_MAX_KEY,DENSITY_KEY,ACCENT_KEY,CUSTOM_ACCENT_KEY,FB_KEY];
   var siteUpdated=false;
   function checkFreshCache(){
     var last=storage.get(SITE_VERSION_KEY,null);
