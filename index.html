@@ -1067,7 +1067,7 @@ SOFTWARE.
   grid.addEventListener('touchend',function(e){
     if(touchLock)return;
     touchLock=true;
-    setTimeout(function(){touchLock=false;},350);
+    setTimeout(function(){touchLock=false;},500);
     var card=e.target.closest('.app-card');
     var id=card&&card.getAttribute('data-id');
     if(!id)return;
@@ -1301,7 +1301,7 @@ SOFTWARE.
   /* ---------- 卡密激活门禁 ---------- */
   /* ================= 卡密数据服务（本地持久化 + 模拟异步加载） ================= */
   var DB_KEY='wz_ai_nav_card_db',DEVICE_KEY='wz_ai_nav_device';
-  var SITE_VERSION='20261208.26',SITE_VERSION_KEY='wz_ai_nav_site_version';
+  var SITE_VERSION='20261208.27',SITE_VERSION_KEY='wz_ai_nav_site_version';
   var CARD_APP_VERSION='v2.0 · 3500 卡密';
   var ADMIN_PASS='wz2026admin',ADMIN_KEY='wz_ai_nav_admin';
   var KEEP_KEYS=[DB_KEY,DEVICE_KEY,'wz_ai_nav_trial_start','wz_ai_nav_activated','wz_ai_nav_card','wz_ai_nav_used',FAV_KEY,THEME_KEY,FAV_MAX_KEY,DENSITY_KEY,ACCENT_KEY,CUSTOM_ACCENT_KEY,FB_KEY];
