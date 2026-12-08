@@ -343,6 +343,7 @@ html[data-skin^="bubble-"] .card-action{border-radius:14px}
 .badge::before{content:"";width:4px;height:4px;flex:none;border-radius:50%;background:currentColor;opacity:.65}
 .badge.ok{color:var(--green);background:var(--green-soft)}
 .badge.warn{color:var(--warn);background:var(--warn-soft)}
+.badge-group{display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-end;max-width:64%}
 .app-name{position:relative;margin:0;font-size:17px;font-weight:680;letter-spacing:-.025em;line-height:1.35}
 .card-link{text-decoration:none}
 .card-link::after{content:"";position:absolute;inset:0;z-index:2;border-radius:inherit}
@@ -1063,6 +1064,7 @@ SOFTWARE.
   /* ---------- 卡片渲染 ---------- */
   function badgeHTML(s){
     if(s.needPlugin) return '<span class="badge">增强需脚本</span>';
+    if(s.g==='intl') return '<span class="badge-group"><span class="badge">官网直达</span><span class="badge warn">需特殊网络</span></span>';
     return '<span class="badge">官网直达</span>';
   }
   function iconHTML(s){
@@ -1255,7 +1257,7 @@ SOFTWARE.
   /* ---------- 卡密激活门禁 ---------- */
   /* ================= 卡密数据服务（本地持久化 + 模拟异步加载） ================= */
   var DB_KEY='wz_ai_nav_card_db',DEVICE_KEY='wz_ai_nav_device';
-  var SITE_VERSION='20261208.14',SITE_VERSION_KEY='wz_ai_nav_site_version';
+  var SITE_VERSION='20261208.15',SITE_VERSION_KEY='wz_ai_nav_site_version';
   var CARD_APP_VERSION='v2.0 · 3500 卡密';
   var ADMIN_PASS='wz2026admin',ADMIN_KEY='wz_ai_nav_admin';
   var KEEP_KEYS=[DB_KEY,DEVICE_KEY,'wz_ai_nav_trial_start','wz_ai_nav_activated','wz_ai_nav_card','wz_ai_nav_used',FAV_KEY,THEME_KEY,FAV_MAX_KEY,DENSITY_KEY,ACCENT_KEY,SKIN_KEY];
