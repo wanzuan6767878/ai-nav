@@ -399,6 +399,15 @@ html[data-skin^="bubble-"] .card-action{border-radius:14px}
 .text-btn{min-height:40px;padding:0 12px;border:0;background:transparent;color:var(--text-3);font-size:10.5px}
 .text-btn:hover{color:var(--accent)}
 
+.fb-body{display:flex;flex-direction:column;gap:13px;padding:6px 22px 4px}
+.fb-row{display:flex;flex-direction:column;gap:6px}
+.fb-row span{font-size:11.5px;font-weight:600;color:var(--text-2)}
+.fb-input{width:100%;min-height:44px;padding:0 14px;border:1px solid var(--hairline);border-radius:14px;background:var(--fill);color:var(--text);font-family:inherit;font-size:13.5px;outline:none;transition:border-color .18s,box-shadow .18s}
+.fb-input:focus{border-color:color-mix(in srgb,var(--accent) 32%,var(--hairline));box-shadow:0 0 0 4px var(--accent-soft)}
+.fb-area{min-height:104px;padding:12px 14px;resize:vertical;line-height:1.5}
+.fb-actions{display:flex;gap:8px;padding:16px 22px 22px}
+.fb-actions .nav-confirm-btn{flex:1;min-height:44px}
+
 .mobile-dock{display:none}
 .toast{
   position:fixed;left:50%;bottom:30px;z-index:120;max-width:min(88vw,440px);transform:translate(-50%,14px) scale(.97);
@@ -771,7 +780,7 @@ textarea.card-input{min-height:120px;padding:10px 12px;resize:vertical;line-heig
 
     <footer class="footer">
       <p><strong>玩转 AI</strong> · 导航页独立可用</p>
-      <div class="footer-links"><span>外观偏好仅保存在本机</span><button class="text-btn" id="footerHelp" type="button">使用帮助</button><input type="file" id="importFile" accept="application/json,.json" hidden=""></div>
+      <div class="footer-links"><span>外观偏好仅保存在本机</span><button class="text-btn" id="feedbackBtn" type="button">反馈意见</button><button class="text-btn" id="footerHelp" type="button">使用帮助</button><input type="file" id="importFile" accept="application/json,.json" hidden=""></div>
     </footer>
   </main>
 </div>
@@ -819,6 +828,28 @@ textarea.card-input{min-height:120px;padding:10px 12px;resize:vertical;line-heig
       </div>
     </div>
     <p class="privacy">隐私说明：外观偏好只保存在当前浏览器。本页不搜集访问记录，也不提供搜索结果代理。本地双击打开时只向目标站传递文件名，不会发送完整本地路径。首次使用某个 AI 平台时，请先在该平台完成登录。</p>
+  </section>
+</div>
+
+<!-- 反馈意见弹窗 -->
+<div class="modal" id="feedbackModal" hidden="">
+  <div class="modal-backdrop" data-close-feedback=""></div>
+  <section class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="fbTitle" tabindex="-1">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="modal-head"><h2 id="fbTitle">反馈意见</h2><button class="icon-btn" id="closeFeedback" type="button" aria-label="关闭反馈"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"></path></svg></button></div>
+    <div class="modal-intro">
+      <span class="modal-logo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.6 9.6 0 0 1-3.4-.7L4 20l.9-4a8.1 8.1 0 0 1-1.4-4.5A8.4 8.4 0 0 1 12 3.1a8.4 8.4 0 0 1 9 8.4Z"></path></svg></span>
+      <div><h3>写下建议或遇到的问题</h3><p>提交后会转到仓库 Issues，站长可在那里看到反馈。</p></div>
+    </div>
+    <div class="fb-body">
+      <label class="fb-row"><span>昵称（可选）</span><input class="fb-input" id="fbNick" type="text" maxlength="24" placeholder="匿名也可以" autocomplete="off"></label>
+      <label class="fb-row"><span>联系方式（可选）</span><input class="fb-input" id="fbContact" type="text" maxlength="60" placeholder="邮箱或社交账号，方便回复" autocomplete="off"></label>
+      <label class="fb-row"><span>反馈内容 *</span><textarea class="fb-input fb-area" id="fbMessage" rows="5" maxlength="600" placeholder="想加的站点、建议，或遇到的问题"></textarea></label>
+    </div>
+    <div class="fb-actions">
+      <button class="nav-confirm-btn" id="fbCopy" type="button">复制反馈</button>
+      <button class="nav-confirm-btn is-confirm" id="fbSubmit" type="button">提交到 Issues</button>
+    </div>
   </section>
 </div>
 
@@ -1283,6 +1314,58 @@ SOFTWARE.
   document.querySelectorAll('#guideBtn,#footerHelp').forEach(function(b){b.addEventListener('click',openHelp);});
   $('closeHelp').addEventListener('click',closeHelp);
   helpModal.querySelector('[data-close-help]').addEventListener('click',closeHelp);
+
+  /* ---------- 反馈意见弹窗 ---------- */
+  var FB_KEY='wz_ai_nav_feedback';
+  var fbModal=$('feedbackModal'),fbPanel=fbModal&&fbModal.querySelector('.modal-panel');
+  var fbNick=$('fbNick'),fbContact=$('fbContact'),fbMessage=$('fbMessage');
+  var FB_REPO='https://github.com/wanzuan6767878/ai-nav/issues/new';
+  function fbCollect(){
+    var nick=(fbNick.value||'').trim();
+    var contact=(fbContact.value||'').trim();
+    var msg=(fbMessage.value||'').trim();
+    var now=new Date();
+    var time=now.toLocaleString();
+    var body='## 反馈内容\n'+msg+'\n\n---\n- 昵称：'+(nick||'匿名')+'\n- 联系方式：'+(contact||'未填写')+'\n- 时间：'+time+'\n- 浏览器：'+navigator.userAgent;
+    var plain='【反馈意见】\n昵称：'+(nick||'匿名')+'\n联系方式：'+(contact||'未填写')+'\n时间：'+time+'\n\n'+msg;
+    var title='[反馈] '+(nick||'匿名')+' · '+now.toTimeString().slice(0,5);
+    return {nick:nick,contact:contact,msg:msg,body:body,plain:plain,title:title};
+  }
+  function fbSave(f){
+    try{
+      var list=storage.parse(FB_KEY,[]);if(!Array.isArray(list))list=[];
+      list.unshift({at:new Date().toISOString(),nick:f.nick,contact:f.contact,msg:f.msg});
+      if(list.length>50)list=list.slice(0,50);
+      storage.set(FB_KEY,JSON.stringify(list));
+    }catch(e){}
+  }
+  function openFeedback(){
+    lastFocus=document.activeElement;fbModal.hidden=false;
+    setBackgroundInert(true);document.body.style.overflow='hidden';
+    requestAnimationFrame(function(){fbModal.classList.add('is-open');fbPanel.focus({preventScroll:true});});
+  }
+  function closeFeedback(){
+    if(fbModal.hidden)return;
+    fbModal.classList.remove('is-open');document.body.style.overflow='';
+    setTimeout(function(){fbModal.hidden=true;setBackgroundInert(false);if(lastFocus&&lastFocus.focus)lastFocus.focus();},240);
+  }
+  $('feedbackBtn').addEventListener('click',openFeedback);
+  $('closeFeedback').addEventListener('click',closeFeedback);
+  fbModal.querySelector('[data-close-feedback]').addEventListener('click',closeFeedback);
+  $('fbCopy').addEventListener('click',function(){
+    var f=fbCollect();if(!f.msg){toast('请先填写反馈内容');return;}
+    fbSave(f);
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(f.plain).then(function(){toast('反馈已复制，可粘贴发送');}).catch(function(){toast('复制失败，请手动选择文本');});}
+    else{toast('当前浏览器不支持自动复制');}
+  });
+  $('fbSubmit').addEventListener('click',function(){
+    var f=fbCollect();if(!f.msg){toast('请先填写反馈内容');return;}
+    fbSave(f);
+    var url=FB_REPO+'?title='+encodeURIComponent(f.title)+'&body='+encodeURIComponent(f.body);
+    window.open(url,'_blank','noopener');
+    toast('已打开 Issues 页面，登录后点提交即可');
+  });
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!fbModal.hidden)closeFeedback();});
   document.addEventListener('keydown',function(e){
     if(!helpModal.hidden){
       /* 指南打开时只处理 Esc 与 Tab 循环；/ 与 Ctrl/⌘ K 一律不穿透到背景。 */
@@ -1306,10 +1389,10 @@ SOFTWARE.
   /* ---------- 卡密激活门禁 ---------- */
   /* ================= 卡密数据服务（本地持久化 + 模拟异步加载） ================= */
   var DB_KEY='wz_ai_nav_card_db',DEVICE_KEY='wz_ai_nav_device';
-  var SITE_VERSION='20261208.18',SITE_VERSION_KEY='wz_ai_nav_site_version';
+  var SITE_VERSION='20261208.19',SITE_VERSION_KEY='wz_ai_nav_site_version';
   var CARD_APP_VERSION='v2.0 · 3500 卡密';
   var ADMIN_PASS='wz2026admin',ADMIN_KEY='wz_ai_nav_admin';
-  var KEEP_KEYS=[DB_KEY,DEVICE_KEY,'wz_ai_nav_trial_start','wz_ai_nav_activated','wz_ai_nav_card','wz_ai_nav_used',FAV_KEY,THEME_KEY,FAV_MAX_KEY,DENSITY_KEY,ACCENT_KEY,SKIN_KEY,CUSTOM_ACCENT_KEY];
+  var KEEP_KEYS=[DB_KEY,DEVICE_KEY,'wz_ai_nav_trial_start','wz_ai_nav_activated','wz_ai_nav_card','wz_ai_nav_used',FAV_KEY,THEME_KEY,FAV_MAX_KEY,DENSITY_KEY,ACCENT_KEY,SKIN_KEY,CUSTOM_ACCENT_KEY,FB_KEY];
   var siteUpdated=false;
   function checkFreshCache(){
     var last=storage.get(SITE_VERSION_KEY,null);
