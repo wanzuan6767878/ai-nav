@@ -16,8 +16,8 @@
     var m=localStorage.getItem('wz_ai_nav_theme');
     if(m!=='light'&&m!=='dark'&&m!=='auto') m='auto';
     var dark=m==='dark'||(m==='auto'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme:dark)').matches);
-    document.documentElement.dataset.mode=m;
-    document.documentElement.dataset.theme=dark?'dark':'light';
+    document.documentElement.setAttribute('data-mode',m);
+    document.documentElement.setAttribute('data-theme',dark?'dark':'light');
   }catch(e){}
 })();
 </script>
@@ -900,6 +900,20 @@ SOFTWARE.
   function raf(fn){if(window.requestAnimationFrame){window.requestAnimationFrame(fn);}else{setTimeout(fn,16);}}
   function focusEl(el){if(!el||!el.focus)return;try{el.focus({preventScroll:true});}catch(e){try{el.focus();}catch(e2){}}}
   function removeEl(el){if(el&&el.parentNode){el.parentNode.removeChild(el);}}
+  /* ---- 旧 WebView / IE11 兼容兜底：缺失的数组与 DOM API，全部 ES5 写法 ---- */
+  if(!Array.prototype.forEach){
+    Array.prototype.forEach=function(fn,thisArg){for(var i=0;i<this.length;i++){fn.call(thisArg,this[i],i,this);}};
+  }
+  if(window.NodeList&&!NodeList.prototype.forEach){
+    NodeList.prototype.forEach=function(fn,thisArg){for(var i=0;i<this.length;i++){fn.call(thisArg,this[i],i,this);}};
+  }
+  function _matchesEl(el,sel){var m=el.matches||el.msMatchesSelector||el.webkitMatchesSelector||el.mozMatchesSelector;return m?m.call(el,sel):false;}
+  if(!Element.prototype.closest){
+    Element.prototype.closest=function(sel){var el=this;while(el&&el.nodeType===1){if(_matchesEl(el,sel))return el;el=el.parentNode;}return null;};
+  }
+  if(!Element.prototype.remove){
+    Element.prototype.remove=function(){if(this.parentNode)this.parentNode.removeChild(this);};
+  }
   function host(u){
     u=String(u||'');
     try{return new URL(u).hostname.replace(/^www\./,'');}catch(e){}
@@ -955,8 +969,8 @@ SOFTWARE.
     }
   }
   function applyAppearance(){
-    document.documentElement.dataset.density=density;
-    document.documentElement.dataset.accent=accent;
+    document.documentElement.setAttribute('data-density',density);
+    document.documentElement.setAttribute('data-accent',accent);
     document.querySelectorAll('[data-density]').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute('data-density')===density?'true':'false');});
     document.querySelectorAll('[data-accent]').forEach(function(b){b.setAttribute('aria-pressed',(!customAccent&&b.getAttribute('data-accent')===accent)?'true':'false');});
     applyCustomAccent();
@@ -1038,9 +1052,9 @@ SOFTWARE.
     if(lastFilter===state.filter)return;
     lastFilter=state.filter;
     document.querySelectorAll('#filters .filter-btn').forEach(function(btn){
-      var on=btn.dataset.filter===state.filter;
+      var on=btn.getAttribute('data-filter')===state.filter;
       btn.setAttribute('aria-pressed',on?'true':'false');
-      var n=btn.querySelector('.n');if(n)n.textContent=FILTER_COUNT[btn.dataset.filter];
+      var n=btn.querySelector('.n');if(n)n.textContent=FILTER_COUNT[btn.getAttribute('data-filter')];
     });
   }
 
@@ -1085,8 +1099,8 @@ SOFTWARE.
   if(filtersBar){
     filtersBar.addEventListener('click',function(e){
       var btn=e.target.closest('.filter-btn');if(!btn)return;
-      if(btn.dataset.filter===state.filter)return;
-      state.filter=btn.dataset.filter;
+      if(btn.getAttribute('data-filter')===state.filter)return;
+      state.filter=btn.getAttribute('data-filter');
       render();
     });
   }
@@ -1262,15 +1276,21 @@ SOFTWARE.
     fbBusy=true;
     var btn=$('fbSubmit');btn.disabled=true;btn.textContent='提交中…';
     var payload={access_key:FB_ACCESS_KEY,name:f.nick||'匿名',email:f.contact||'',message:f.msg,time:f.time,user_agent:f.ua,_gotcha:fbHoneypot?fbHoneypot.value:''};
-    fetch(FB_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(payload)})
-      .then(function(r){if(!r.ok)throw new Error('http '+r.status);return null;})
-      .then(function(){
+    var xhr=new XMLHttpRequest();
+    xhr.open('POST',FB_ENDPOINT,true);
+    xhr.setRequestHeader('Content-Type','application/json');
+    xhr.onreadystatechange=function(){
+      if(xhr.readyState!==4)return;
+      fbBusy=false;btn.disabled=false;btn.textContent='提交反馈';
+      if(xhr.status>=200&&xhr.status<300){
         toast('反馈已发送，感谢留言');
         fbNick.value='';fbContact.value='';fbMessage.value='';
         closeFeedback();
-      })
-      .catch(function(){toast('发送失败，请稍后重试，或点复制反馈');})
-      .then(function(){fbBusy=false;btn.disabled=false;btn.textContent='提交反馈';});
+      }else{
+        toast('发送失败，请稍后重试，或点复制反馈');
+      }
+    };
+    xhr.send(JSON.stringify(payload));
   });
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!fbModal.hidden)closeFeedback();});
   document.addEventListener('keydown',function(e){
@@ -1296,7 +1316,7 @@ SOFTWARE.
   /* ---------- 卡密激活门禁 ---------- */
   /* ================= 卡密数据服务（本地持久化 + 模拟异步加载） ================= */
   var DB_KEY='wz_ai_nav_card_db',DEVICE_KEY='wz_ai_nav_device';
-  var SITE_VERSION='20261209.36',SITE_VERSION_KEY='wz_ai_nav_site_version';
+  var SITE_VERSION='20261209.37',SITE_VERSION_KEY='wz_ai_nav_site_version';
   var CARD_APP_VERSION='v2.0 · 3500 卡密';
   var ADMIN_PASS='wz2026admin',ADMIN_KEY='wz_ai_nav_admin';
   var KEEP_KEYS=[DB_KEY,DEVICE_KEY,ADMIN_KEY,'wz_ai_nav_trial_start','wz_ai_nav_activated','wz_ai_nav_card','wz_ai_nav_used','wz_ai_nav_origin_v1','wz_nav_origin_v1',FAV_KEY,THEME_KEY,FAV_MAX_KEY,DENSITY_KEY,ACCENT_KEY,CUSTOM_ACCENT_KEY,FB_KEY];
@@ -1367,18 +1387,16 @@ SOFTWARE.
     storage.set(DB_KEY,JSON.stringify(records));
     return records;
   }
-  function loadCards(){
-    return new Promise(function(resolve,reject){
-      setTimeout(function(){
-        try{
-          var db=storage.parse(DB_KEY,null);
-          if(!Array.isArray(db)||!db.length){db=migrateCards();}
-          db=normalizeExpired(db);
-          storage.set(DB_KEY,JSON.stringify(db));
-          resolve(db);
-        }catch(e){reject(e);}
-      },120);
-    });
+  function loadCards(onOk,onErr){
+    setTimeout(function(){
+      try{
+        var db=storage.parse(DB_KEY,null);
+        if(!Array.isArray(db)||!db.length){db=migrateCards();}
+        db=normalizeExpired(db);
+        storage.set(DB_KEY,JSON.stringify(db));
+        onOk(db);
+      }catch(e){if(onErr)onErr(e);}
+    },120);
   }
   function saveCards(records){gateRecords=records;mRecords=records;storage.set(DB_KEY,JSON.stringify(records));}
   function findRecord(records,code){var norm=normalizeCard(code);for(var i=0;i<records.length;i++){if(normalizeCard(records[i].code)===norm)return records[i];}return null;}
@@ -1518,10 +1536,10 @@ SOFTWARE.
     var url=base+(base.indexOf('?')>=0?'&':'?')+'v='+encodeURIComponent(SITE_VERSION);
     setTimeout(function(){location.replace(url);},600);
   }
-  loadCards().then(function(db){
+  loadCards(function(db){
     gateRecords=db;initGate();
     if(siteUpdated){toast('已更新到最新版，本地缓存已自动刷新');reloadWithVersion();}
-  }).catch(function(){showGateError('网络异常，请检查网络后重试');});
+  },function(){showGateError('网络异常，请检查网络后重试');});
 
   /* ================= 卡密管理面板 ================= */
   var mRecords=[],mPage=1,mSize=10,mFilter={code:'',type:'',status:''};
@@ -1549,7 +1567,8 @@ SOFTWARE.
     document.body.appendChild(mask);
     mask.classList.add('is-open');
     raf(function(){mask.classList.add('is-open');});
-    function destroy(){mask.classList.remove('is-open');setTimeout(function(){removeEl(mask);},240);}
+    var closedModal=false;
+    function destroy(){if(closedModal)return;closedModal=true;mask.classList.remove('is-open');setTimeout(function(){removeEl(mask);},240);}
     close.addEventListener('click',function(){if(opts.onClose)opts.onClose();destroy();});
     mask.addEventListener('click',function(e){if(e.target===mask){if(opts.onClose)opts.onClose();destroy();}});
     return {mask:mask,modal:modal,body:body,destroy:destroy};
@@ -1620,7 +1639,7 @@ SOFTWARE.
     raf(function(){mMask.classList.add('is-open');});
     applyAdminUI();
     mShowLoading();
-    loadCards().then(function(db){mRecords=db;mPage=1;mShowPanel();}).catch(function(){mShowError();});
+    loadCards(function(db){mRecords=db;mPage=1;mShowPanel();},function(){mShowError();});
   }
   function closeManage(){mMask.classList.remove('is-open');setTimeout(function(){mMask.hidden=true;},240);}
   function statCard(label,value,cls){return '<div class="stat-card"><div class="stat-value">'+value+'</div><div class="stat-label">'+label+'</div>'+(cls?'<span class="tag">'+cls+'</span>':'')+'</div>';}
