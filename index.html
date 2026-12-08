@@ -742,69 +742,17 @@ textarea.card-input{min-height:120px;padding:10px 12px;resize:vertical;line-heig
 
   <main id="main">
     <section class="hero" aria-labelledby="heroTitle">
-      <div class="eyebrow"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5c.6 5.3 4.2 8.9 9.5 9.5-5.3.6-8.9 4.2-9.5 9.5-.6-5.3-4.2-8.9-9.5-9.5 5.3-.6 8.9-4.2 9.5-9.5Z"></path></svg>AI DIRECTORY &amp; WEB SEARCH</div>
+      <div class="eyebrow"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5c.6 5.3 4.2 8.9 9.5 9.5-5.3.6-8.9 4.2-9.5 9.5-.6-5.3-4.2-8.9-9.5-9.5 5.3-.6 8.9-4.2 9.5-9.5Z"></path></svg>AI DIRECTORY</div>
       <h1 id="heroTitle">所有 AI，<span class="gradient">于此相遇。</span></h1>
-      <p class="hero-subtitle">主流 AI 一站直达，也可以把问题交给整个网络。<br class="desktop-break">一个安静、顺手的灵感入口。</p>
-
-      <div class="search-stage">
-        <form class="search-card" id="searchForm" role="search" novalidate="">
-          <div class="search-main">
-            <span class="search-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.4-3.4"></path></svg></span>
-            <input id="q" type="text" role="combobox" aria-label="搜索 AI 应用或全网" aria-autocomplete="list" aria-controls="suggestions" aria-expanded="false" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="搜索 AI，或输入一个想问的问题…">
-            <button class="clear-q" id="clearQ" type="button" aria-label="清空搜索" title="清空" hidden=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"></path></svg></button>
-            <kbd class="kbd" id="kbd">/</kbd>
-            <button class="search-go" id="searchGo" type="submit"><span class="search-go-label" id="searchSubmitLabel">搜索 AI</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></button>
-          </div>
-          <div class="search-bottom">
-            <div class="mode-switch" role="group" aria-label="搜索类型">
-              <button class="mode-btn" type="button" data-engine="ai" aria-pressed="true">AI 应用</button>
-              <button class="mode-btn" type="button" data-engine="web" aria-pressed="false">全网搜索</button>
-            </div>
-            <div class="web-options" id="webOptions" role="group" aria-label="搜索引擎" hidden="">
-              <button class="engine-chip" type="button" data-web="bing" aria-pressed="true">必应</button>
-              <button class="engine-chip" type="button" data-web="baidu" aria-pressed="false">百度</button>
-              <button class="engine-chip" type="button" data-web="google" aria-pressed="false">Google</button>
-            </div>
-            <span class="search-hint" id="searchHint">按 / 快速搜索 · Esc 清空</span>
-          </div>
-          <p class="search-scope" id="searchScope" hidden>正在搜索全部 AI；清空关键词后返回原分类</p>
-        </form>
-        <div class="suggestions" id="suggestions" role="listbox" aria-label="匹配的 AI 应用" hidden=""></div>
-      </div>
-
-      <div class="quick-row" aria-label="热门搜索">
-        <span>试试</span>
-        <button class="quick-chip" type="button" data-query="深度研究">深度研究</button>
-        <button class="quick-chip" type="button" data-query="联网搜索">联网搜索</button>
-        <button class="quick-chip" type="button" data-query="代码">写代码</button>
-        <button class="quick-chip" type="button" data-query="生图">AI 生图</button>
-      </div>
+      <p class="hero-subtitle">主流 AI 一站直达，点开卡片即可打开官网。<br class="desktop-break">一个安静、顺手的灵感入口。</p>
     </section>
 
     <section class="workspace" id="apps" aria-labelledby="viewTitle">
-      <div class="catalog-bar">
-        <div class="section-title"><h2 id="viewTitle">发现 AI</h2><span class="count-badge" id="count" aria-live="polite">13</span></div>
-        <nav class="filters" id="filters" aria-label="AI 分类"></nav>
-      </div>
-
-      <div class="fav-block" id="favBlock" hidden="">
-        <div class="collection-head"><h3>我的常用</h3><span class="line"></span><span class="meta">最多置顶 3 个</span></div>
-        <div class="app-grid" id="favGrid"></div>
-      </div>
+      <div class="section-title"><h2 id="viewTitle">发现 AI</h2><span class="count-badge" id="count" aria-live="polite">13</span></div>
 
       <div id="mainBlock">
         <div class="collection-head"><h3 id="listHeading">全部应用</h3><span class="line"></span><span class="meta" id="listMeta"></span></div>
         <div class="app-grid can-animate" id="grid"></div>
-      </div>
-
-      <div class="empty" id="empty" hidden="">
-        <div class="empty-art" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.2 4.2M8 10.8h5.6"></path></svg></div>
-        <h3 id="emptyTitle">没有找到匹配的 AI</h3>
-        <p id="emptyText">换个名称、能力或网址试试，也可以直接把问题交给全网搜索。</p>
-        <div class="empty-actions">
-          <button class="btn primary" id="emptyWeb" type="button" hidden=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"></path></svg><span id="emptyWebLabel">搜索全网</span></button>
-          <button class="btn" id="resetFilters" type="button">重置筛选</button>
-        </div>
       </div>
     </section>
 
@@ -815,18 +763,11 @@ textarea.card-input{min-height:120px;padding:10px 12px;resize:vertical;line-heig
     </section>
 
     <footer class="footer">
-      <p><strong>玩转 AI</strong> · 由配套增强脚本提供灵感，导航页独立可用</p>
-      <div class="footer-links"><span>收藏与外观仅保存在本机</span><button class="text-btn" id="exportPrefs" type="button">导出设置</button><button class="text-btn" id="importPrefs" type="button">导入设置</button><button class="text-btn" id="footerHelp" type="button">使用帮助</button><input type="file" id="importFile" accept="application/json,.json" hidden=""></div>
+      <p><strong>玩转 AI</strong> · 导航页独立可用</p>
+      <div class="footer-links"><span>外观偏好仅保存在本机</span><button class="text-btn" id="footerHelp" type="button">使用帮助</button><input type="file" id="importFile" accept="application/json,.json" hidden=""></div>
     </footer>
   </main>
 </div>
-
-<nav class="mobile-dock" aria-label="底部导航">
-  <button class="dock-btn" type="button" data-dock="discover" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"></path></svg><span>发现</span></button>
-  <button class="dock-btn" type="button" data-dock="fav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m12 3.6 2.5 5.2 5.7.8-4.1 4 1 5.7L12 16.6l-5.1 2.7 1-5.7-4.1-4 5.7-.8z"></path></svg><span>常用</span></button>
-  <button class="dock-btn" type="button" data-dock="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.4-3.4"></path></svg><span>搜索</span></button>
-  <button class="dock-btn" type="button" data-dock="help"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"></circle><path d="M9.7 9a2.4 2.4 0 0 1 4.6.9c0 1.6-2.3 1.9-2.3 3.4M12 17h.01"></path></svg><span>指南</span></button>
-</nav>
 
 <div class="toast" id="toast" role="status" aria-live="polite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.2 4.2L19 7"></path></svg><span id="toastText"></span></div>
 
@@ -841,8 +782,8 @@ textarea.card-input{min-height:120px;padding:10px 12px;resize:vertical;line-heig
     </div>
     <ol class="steps">
       <li class="step"><span class="step-num">01</span><div><h4>先登录常用的 AI 平台</h4><p>点击卡片上的应用名称即可打开官网。账号和登录状态都保存在对应平台，本页不会读取或接触你的账号。</p></div></li>
-      <li class="step"><span class="step-num">02</span><div><h4>用增强脚本带着对话切换</h4><p>这个 HTML 可独立搜索、收藏和打开 AI 官网。若要在支持的 AI 页面之间携带当前对话，请使用增强脚本内的 <code>AI 网页导航</code>；脚本能否自动填入取决于目标站适配。两者共用站点 ID，但不是同一个界面。</p></div></li>
-      <li class="step"><span class="step-num">03</span><div><h4>把这里当成你的快捷起点</h4><p>星标最多 3 个常用平台并自动置顶；复制按钮可保存网址。按 <code>/</code> 或 <code>Ctrl / ⌘ K</code> 搜索，按 <code>Esc</code> 清空。</p></div></li>
+      <li class="step"><span class="step-num">02</span><div><h4>用增强脚本带着对话切换</h4><p>这个 HTML 可独立打开 AI 官网。若要在支持的 AI 页面之间携带当前对话，请使用增强脚本内的 <code>AI 网页导航</code>；脚本能否自动填入取决于目标站适配。两者共用站点 ID，但不是同一个界面。</p></div></li>
+      <li class="step"><span class="step-num">03</span><div><h4>把这里当成你的快捷起点</h4><p>点击卡片上的应用名称或箭头，确认后即可打开对应 AI 官网。账号和登录状态都保存在对应平台。</p></div></li>
       <li class="step" id="originStep" hidden=""><span class="step-num">04</span><div><h4>返回刚才的页面</h4><p>从本页打开支持的 AI 站后，目标页可显示脚本提供的返回浮标。若直接双击打开本地 HTML，浏览器可能限制返回本地文件，此时使用浏览器返回即可。本地模式下只传递文件名，不会发送完整本地路径。</p></div></li>
     </ol>
     <div class="appearance">
@@ -882,7 +823,7 @@ textarea.card-input{min-height:120px;padding:10px 12px;resize:vertical;line-heig
         <button class="skin-dot" type="button" data-skin="bubble-orange" aria-pressed="false" aria-label="浅橙气泡"><span class="swatch" style="background:#fb923c"></span>橙</button>
       </div>
     </div>
-    <p class="privacy">隐私说明：收藏、外观与搜索引擎偏好只保存在当前浏览器。AI 搜索词仅在你主动提交后发送给所选搜索引擎；本页不搜集搜索记录，也不提供搜索结果代理。本地双击打开时只向目标站传递文件名，不会发送完整本地路径。首次使用某个 AI 平台时，请先在该平台完成登录。</p>
+    <p class="privacy">隐私说明：外观偏好只保存在当前浏览器。本页不搜集访问记录，也不提供搜索结果代理。本地双击打开时只向目标站传递文件名，不会发送完整本地路径。首次使用某个 AI 平台时，请先在该平台完成登录。</p>
   </section>
 </div>
 
@@ -1016,20 +957,6 @@ SOFTWARE.
   var REC_IDS=['ds','doubao','kimi','yuanbao'],NEW_IDS=['chatgpt','gemini','perplexity'];
   SITES.forEach(function(s){ s.rec=REC_IDS.indexOf(s.id)>=0?1:0; s.isNew=NEW_IDS.indexOf(s.id)>=0?1:0; });
 
-  var GROUPS = [
-    {id:'all',label:'全部'},
-    {id:'recommend',label:'推荐'},
-    {id:'new',label:'上新'},
-    {id:'cn',label:'国产'},
-    {id:'intl',label:'海外'},
-    {id:'search',label:'搜索类'},
-    {id:'fav',label:'常用'}
-  ];
-  var WEB_ENGINES = {
-    bing:{name:'必应',url:'https://www.bing.com/search?q='},
-    baidu:{name:'百度',url:'https://www.baidu.com/s?wd='},
-    google:{name:'Google',url:'https://www.google.com/search?q='}
-  };
   var ICON = {
     sun:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.6v2M12 19.4v2M2.6 12h2M19.4 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M18.7 5.3l-1.4 1.4M6.7 17.3l-1.4 1.4"/></svg>',
     moon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.2 8.2 0 1 0 10.2 10.2z"/></svg>',
@@ -1041,8 +968,7 @@ SOFTWARE.
 
   var $ = function(id){ return document.getElementById(id); };
   var root=document.documentElement;
-  var grid=$('grid'),favGrid=$('favGrid'),favBlock=$('favBlock'),mainBlock=$('mainBlock');
-  var emptyBox=$('empty'),q=$('q'),filtersEl=$('filters'),suggestions=$('suggestions');
+  var grid=$('grid'),mainBlock=$('mainBlock');
   var toastEl=$('toast'),toastText=$('toastText');
   var FAV_KEY='wz_ai_nav_fav',FAV_MAX_KEY='wz_ai_nav_fav_max',THEME_KEY='wz_ai_nav_theme';
   var storage={
@@ -1051,28 +977,13 @@ SOFTWARE.
     parse:function(k,fallback){try{return JSON.parse(this.get(k,''));}catch(e){return fallback;}}
   };
   var FAV_MAX=Math.max(1,Number(storage.get(FAV_MAX_KEY,'12'))||12);
-  var HISTORY_KEY='wz_ai_nav_history';
   var DENSITY_KEY='wz_ai_nav_density',ACCENT_KEY='wz_ai_nav_accent',SKIN_KEY='wz_ai_nav_skin';
   var density=storage.get(DENSITY_KEY,'comfortable');
   var accent=storage.get(ACCENT_KEY,'blue');
   var SKINS=['default','mono','bubble-pink','bubble-blue','bubble-purple','bubble-sky','bubble-green','bubble-orange'];
   var skin=storage.get(SKIN_KEY,'default');
   if(SKINS.indexOf(skin)<0) skin='default';
-  var favs=[];
-  var rawFavs=storage.parse(FAV_KEY,[]);
-  if(Array.isArray(rawFavs)){
-    favs=rawFavs.filter(function(id){return SITES.some(function(s){return s.id===id;});}).slice(0,FAV_MAX);
-    /* 清理历史遗留的无效 ID 或超量收藏，让本地存储与实际状态保持一致 */
-    if(favs.length!==rawFavs.length) saveFavs();
-  }
-  var state={
-    group:'all',
-    engine:storage.get('wz_ai_nav_search_engine','ai')==='web'?'web':'ai',
-    web:WEB_ENGINES[storage.get('wz_ai_nav_web_engine','bing')]?storage.get('wz_ai_nav_web_engine','bing'):'bing',
-    suggestionIndex:-1,
-    suggestionSites:[],
-    firstRender:true
-  };
+  var state={firstRender:true};
   var themeMode=storage.get(THEME_KEY,'auto');
   if(['light','dark','auto'].indexOf(themeMode)<0) themeMode='auto';
   /* 打包成手机应用（WebView 壳）时，系统默认关闭多窗口，target=_blank 的链接会被整体忽略；
@@ -1089,8 +1000,6 @@ SOFTWARE.
     return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});
   }
   function host(u){try{return new URL(u).hostname.replace(/^www\./,'');}catch(e){return u;}}
-  function isFav(id){return favs.indexOf(id)>=0;}
-  function saveFavs(){storage.set(FAV_KEY,JSON.stringify(favs));}
   function siteById(id){for(var i=0;i<SITES.length;i++) if(SITES[i].id===id) return SITES[i];return null;}
   function currentTheme(){return themeMode==='auto'?(mq.matches?'dark':'light'):themeMode;}
   function toast(msg){
@@ -1151,35 +1060,7 @@ SOFTWARE.
   if(mq.addEventListener) mq.addEventListener('change',onSchemeChange);
   else if(mq.addListener) mq.addListener(onSchemeChange);
 
-  /* ---------- 筛选与卡片 ---------- */
-  function groupCount(id){
-    if(id==='all') return SITES.length;
-    if(id==='fav') return favs.length;
-    if(id==='recommend') return SITES.filter(function(s){return s.rec;}).length;
-    if(id==='new') return SITES.filter(function(s){return s.isNew;}).length;
-    return SITES.filter(function(s){return id==='cn'?s.g==='cn':id==='intl'?s.g==='intl':s.s==='search';}).length;
-  }
-  var filterSignature='';
-  function renderFilters(active){
-    var act=active||state.group;
-    /* 只有分类或收藏数变化时才重建按钮，避免每次输入都重排整排筛选条。 */
-    var sig=act+'|'+favs.join(',');
-    if(sig===filterSignature)return;
-    filterSignature=sig;
-    filtersEl.innerHTML=GROUPS.map(function(g){
-      return '<button class="filter-btn" type="button" data-g="'+g.id+'" aria-pressed="'+(g.id===act)+'">'+g.label+'<span class="n">'+groupCount(g.id)+'</span></button>';
-    }).join('');
-    updateDock(act);
-  }
-  filtersEl.addEventListener('click',function(e){
-    var b=e.target.closest('[data-g]');if(!b)return;
-    state.group=b.getAttribute('data-g');
-    /* 主动点击分类即退出搜索，进入该分类浏览。 */
-    q.value='';state.suggestionIndex=-1;
-    hideSuggestions();renderFilters();render();updateClear();
-  });
-
-  /* 额度与登录状态会随时变化，不在页面上当作长期事实承诺。 */
+  /* ---------- 卡片渲染 ---------- */
   function badgeHTML(s){
     if(s.needPlugin) return '<span class="badge">增强需脚本</span>';
     return '<span class="badge">官网直达</span>';
@@ -1189,145 +1070,33 @@ SOFTWARE.
     return '<span class="fallback">'+esc(s.short)+'</span>';
   }
   function cardHTML(s,index){
-    var fav=isFav(s.id);
     var tags=String(s.note||'').split('·').map(function(t){t=t.trim();return t?'<span class="tag">'+esc(t)+'</span>':'';}).join('');
-    return '<article class="app-card'+(fav?' is-fav':'')+'" draggable="true" data-id="'+esc(s.id)+'" style="--brand:'+esc(s.c)+';--i:'+Number(index||0)+'">'
+    return '<article class="app-card" draggable="false" data-id="'+esc(s.id)+'" style="--brand:'+esc(s.c)+';--i:'+Number(index||0)+'">'
       +'<div class="app-top"><span class="app-icon">'+iconHTML(s)+'</span>'+badgeHTML(s)+'</div>'
       +'<h3 class="app-name"><a class="card-link" href="'+esc(s.url)+'" target="'+linkTarget+'" rel="'+(shellMode?'':'noopener noreferrer')+'" data-open-site="'+esc(s.id)+'">'+esc(s.name)+'</a></h3>'
       +'<div class="app-host">'+esc(host(s.url))+'</div>'
       +'<div class="tag-row">'+tags+'</div>'
       +'<div class="app-foot">'
-        +'<button class="card-action fav'+(fav?' on':'')+'" type="button" data-act="fav" aria-pressed="'+fav+'" aria-label="'+(fav?'取消收藏 ':'收藏 ')+esc(s.name)+'" title="'+(fav?'取消收藏':'收藏常用（最多 3 个）')+'">'+ICON.star+'</button>'
-        +'<button class="card-action copy" type="button" data-act="copy" aria-label="复制 '+esc(s.name)+' 网址" title="复制网址">'+ICON.copy+'</button>'
         +'<span class="open-indicator" role="button" tabindex="0" aria-label="打开 '+esc(s.name)+'">'+ICON.arrow+'</span>'
       +'</div></article>';
   }
-  var ABBREV={
-    ds:'ds deepseek',qw:'qw tyqw tongyi qianwen',doubao:'db doubao',yuanbao:'yb yw yuanbao',kimi:'km kimi',
-    chatgpt:'gpt cgpt chatgpt',claude:'cl claude',gemini:'gm gemini',zhipu:'zp glm zhipu qingyan',
-    yiyan:'wy yy wenxin yiyan',xinghuo:'xh xinghuo spark',hailuo:'hl hailuo hailuoai',perplexity:'px pplx perplexity',
-    hunyuan:'hy hunyuan',stepfun:'sf stepfun',tiangong:'tg tiangong',sensetime:'st sensetime',nano:'nm nano',
-    metaso:'mt metaso',wenxiaobai:'wb wenxiaobai',qwenchat:'qc qwen',hugging:'hf hugging',grok:'gk grok',
-    mistral:'ms mistral',copilot:'cp copilot',poe:'pe poe',character:'ca character',pi:'pi',meta:'ma meta',
-    you:'yo you',duckai:'da duckai duck',replika:'rp replika',popai:'pa popai'
-  };
-  var SEARCH_ALIASES={
-    '写代码':['代码','api','glm'],
-    'ai 生图':['生图','多模态'],
-    '深度研究':['深度研究','长文档','深度思考'],
-    '联网搜索':['联网搜索','搜索','公众号检索']
-  };
-  function matchKw(s,kw){
-    var hay=(s.name+' '+s.short+' '+s.id+' '+s.url+' '+(s.note||'')+' '+host(s.url)+' '+(ABBREV[s.id]||'')).toLowerCase();
-    if(hay.indexOf(kw)>=0)return true;
-    var aliases=SEARCH_ALIASES[kw]||[];
-    for(var i=0;i<aliases.length;i++) if(hay.indexOf(aliases[i])>=0)return true;
-    return false;
-  }
-  /* 命令式跳转：@<站点id或缩写> <问题>；返回 {site, query} 或 null。 */
-  function parseCommand(term){
-    var m=String(term||'').trim().match(/^@([A-Za-z0-9]+)\s*(.*)$/);
-    if(!m)return null;
-    var key=m[1].toLowerCase(),query=m[2].trim();
-    var site=siteById(key);
-    if(!site){
-      for(var i=0;i<SITES.length;i++){
-        if((ABBREV[SITES[i].id]||'').split(/\s+/).indexOf(key)>=0){site=SITES[i];break;}
-      }
-    }
-    return site?{site:site,query:query}:null;
-  }
-  function queryUrl(site,query){
-    if(!query)return site.url;
-    var sep=site.url.indexOf('?')>=0?'&':'?';
-    return site.url+sep+'q='+encodeURIComponent(query);
-  }
-  function historyList(){
-    var h=storage.parse(HISTORY_KEY,[]);
-    return Array.isArray(h)?h.filter(function(x){return typeof x==='string'&&x;}):[];
-  }
-  function pushHistory(term){
-    term=String(term||'').trim();if(!term)return;
-    var h=historyList().filter(function(x){return x!==term;});
-    h.unshift(term);h=h.slice(0,10);storage.set(HISTORY_KEY,JSON.stringify(h));
-  }
-  function removeHistory(term){
-    storage.set(HISTORY_KEY,JSON.stringify(historyList().filter(function(x){return x!==term;})));
-  }
-  /* 搜索范围提示：仅在“AI 应用模式 + 有关键词 + 非常用快捷词”时出现。 */
-  function updateSearchScope(){
-    var el=$('searchScope');if(!el)return;
-    var kw=q.value.trim();
-    var favOnly=/常用|收藏|星标/.test(kw);
-    el.hidden=!(state.engine==='ai'&&!!kw&&!favOnly);
-  }
-  function matchGroup(s,gid){
-    if(gid==='fav') return isFav(s.id);
-    if(gid==='recommend') return !!s.rec;
-    if(gid==='new') return !!s.isNew;
-    if(gid==='cn') return s.g==='cn';
-    if(gid==='intl') return s.g==='intl';
-    if(gid==='search') return s.s==='search';
-    return true;
-  }
   var gridSignature='';
   function render(){
-    if(renderFrame){cancelAnimationFrame(renderFrame);renderFrame=0;}
-    var kw=q.value.trim().toLowerCase();
-    var favOnly=/常用|收藏|星标/.test(kw);
-    /* 有关键词时默认搜索全部 AI，不被当前分类限制；清空后自动回到原分类。 */
-    var effGroup=favOnly?'fav':(kw?'all':state.group);
-    var list=SITES.filter(function(s){return (favOnly||matchKw(s,kw))&&matchGroup(s,effGroup);});
-    var favList=list.filter(function(s){return isFav(s.id);});
-    var rest=list.filter(function(s){return !isFav(s.id);});
-    var title='全部应用',heading='全部应用',meta='';
-
-    if(favOnly||effGroup==='fav'){title='我的常用';heading='常用应用';}
-    else if(effGroup==='cn'){title='国产 AI';heading='国产应用';}
-    else if(effGroup==='intl'){title='海外 AI';heading='海外应用';}
-    else if(effGroup==='search'){title='搜索与研究';heading='搜索类应用';}
-    else if(kw){title='匹配结果';heading='匹配的 AI';}
-
-    $('viewTitle').textContent=title;
+    var list=SITES;
+    $('viewTitle').textContent='发现 AI';
     $('count').textContent=list.length;
-    $('listHeading').textContent=heading;
-    $('listMeta').textContent=kw?('关键词：'+q.value.trim()):'';
-    renderFilters(favOnly?'fav':effGroup);
-    updateSearchScope();
-
-    var showFav=effGroup==='all'&&!kw&&favList.length>0;
-    favBlock.hidden=!showFav;
+    $('listHeading').textContent='全部应用';
+    $('listMeta').textContent='';
     mainBlock.hidden=list.length===0;
-    emptyBox.hidden=list.length!==0;
-
-    /* 结果集合没有变化时不重建卡片 DOM，避免连续输入时反复创建图标与按钮。 */
-    var sig=effGroup+'|'+(showFav?'f':'n')+'|'+list.map(function(s){return s.id;}).join(',')+'|'+favs.join(',');
+    var sig=list.map(function(s){return s.id;}).join(',');
     if(sig!==gridSignature){
       gridSignature=sig;
-      grid.innerHTML='';favGrid.innerHTML='';
-      if(showFav){
-        favGrid.innerHTML=favList.map(function(s,i){return cardHTML(s,i);}).join('');
-        grid.innerHTML=rest.map(function(s,i){return cardHTML(s,i);}).join('');
-        $('listHeading').textContent='发现更多';
-        $('listMeta').textContent='';
-      }else{
-        grid.innerHTML=list.map(function(s,i){return cardHTML(s,i);}).join('');
-      }
+      grid.innerHTML=list.map(function(s,i){return cardHTML(s,i);}).join('');
       if(state.firstRender){
         state.firstRender=false;
         setTimeout(function(){document.querySelectorAll('.app-grid.can-animate').forEach(function(g){g.classList.remove('can-animate');});},850);
       }
     }
-
-    if(!list.length){
-      var noFavs=effGroup==='fav'&&!favs.length;
-      $('emptyTitle').textContent=noFavs?'还没有常用应用':'没有找到匹配的 AI';
-      $('emptyText').textContent=noFavs?'在任意卡片上点星标，就能把最常用的 3 个平台放到这里。':'换个名称、能力或网址试试，也可以直接把当前问题交给'+WEB_ENGINES[state.web].name+'搜索。';
-      $('emptyWeb').hidden=!q.value.trim();
-      $('emptyWebLabel').textContent='用'+WEB_ENGINES[state.web].name+'搜索“'+q.value.trim().slice(0,18)+'”';
-      $('resetFilters').textContent=(q.value||state.group!=='all')?'重置筛选':'去发现 AI';
-    }
-    updateClear();
   }
 
   /* 鼠标位置只影响当前卡片的柔和高光：仅精细指针设备启用，且按帧合并写入。 */
@@ -1349,28 +1118,8 @@ SOFTWARE.
   },{passive:true});
 
   grid.addEventListener('click',handleCardAction);
-  favGrid.addEventListener('click',handleCardAction);
   grid.addEventListener('auxclick',handleCardAux);
-  favGrid.addEventListener('auxclick',handleCardAux);
   grid.addEventListener('keydown',handleCardKey);
-  favGrid.addEventListener('keydown',handleCardKey);
-  var dragId=null;
-  favGrid.addEventListener('dragstart',function(e){
-    var card=e.target.closest('.app-card');if(!card)return;
-    dragId=card.getAttribute('data-id');if(e.dataTransfer)e.dataTransfer.effectAllowed='move';
-  });
-  favGrid.addEventListener('dragover',function(e){
-    var card=e.target.closest('.app-card');if(!card||!dragId)return;
-    e.preventDefault();if(e.dataTransfer)e.dataTransfer.dropEffect='move';
-  });
-  favGrid.addEventListener('drop',function(e){
-    var card=e.target.closest('.app-card');if(!card||!dragId)return;
-    e.preventDefault();var target=card.getAttribute('data-id');
-    favs=favs.filter(function(x){return x!==dragId;});
-    var ti=favs.indexOf(target);if(ti<0)ti=favs.length;
-    favs.splice(ti,0,dragId);saveFavs();render();dragId=null;
-  });
-  favGrid.addEventListener('dragend',function(){dragId=null;});
   function openCardConfirm(id){
     var site=siteById(id);if(!site)return;
     recordOrigin(id);
@@ -1397,21 +1146,6 @@ SOFTWARE.
     interceptSiteOpen(e,id);
   }
   function handleCardAction(e){
-    var btn=e.target.closest('[data-act]');
-    if(btn){
-      e.preventDefault();e.stopPropagation();
-      var card=btn.closest('.app-card');var id=card&&card.getAttribute('data-id');var site=siteById(id);
-      if(!site)return;
-      if(btn.getAttribute('data-act')==='fav'){
-        if(isFav(id)){favs=favs.filter(function(x){return x!==id;});toast('已取消收藏');}
-        else{
-          if(favs.length>=FAV_MAX){toast('最多收藏 '+FAV_MAX+' 个常用站');return;}
-          favs.push(id);toast('已收藏，常用站会优先显示');
-        }
-        saveFavs();render();
-      }else if(btn.getAttribute('data-act')==='copy'){copy(site.url);}
-      return;
-    }
     var card=e.target.closest('.app-card');
     var id=card&&card.getAttribute('data-id');
     if(!id)return;
@@ -1468,257 +1202,6 @@ SOFTWARE.
     openExternal(site.url);
   }
 
-  function copy(text){
-    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(function(){toast('网址已复制');},function(){fallbackCopy(text);});}
-    else fallbackCopy(text);
-  }
-  function fallbackCopy(text){
-    var ta=document.createElement('textarea');ta.value=text;ta.setAttribute('readonly','');
-    ta.style.cssText='position:fixed;left:-9999px;top:0;opacity:0';
-    document.body.appendChild(ta);ta.select();
-    try{document.execCommand('copy');toast('网址已复制');}catch(e){toast('复制失败，请手动复制');}
-    document.body.removeChild(ta);
-  }
-
-  /* ---------- 搜索：AI 应用过滤 + 真实全网搜索 ---------- */
-  /* 同一帧内的多次输入合并为一次渲染。 */
-  var renderFrame=0;
-  function scheduleRender(){
-    if(renderFrame)return;
-    renderFrame=requestAnimationFrame(function(){renderFrame=0;render();});
-  }
-  function updateClear(){
-    var has=!!q.value;
-    $('clearQ').hidden=!has;
-    $('kbd').hidden=has||document.activeElement===q;
-  }
-  function setEngine(engine){
-    state.engine=engine==='web'?'web':'ai';
-    storage.set('wz_ai_nav_search_engine',state.engine);
-    document.querySelectorAll('[data-engine]').forEach(function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-engine')===state.engine));});
-    $('webOptions').hidden=state.engine!=='web';
-    $('searchSubmitLabel').textContent=state.engine==='web'?'搜索全网':'搜索 AI';
-    /* 移动端只显示图标，必须补可访问名称；桌面端名称需包含可见文字。 */
-    $('searchGo').setAttribute('aria-label',state.engine==='web'?'搜索全网':'搜索 AI 应用');
-    q.placeholder=state.engine==='web'?'输入问题，交给所选搜索引擎…':'搜索 AI，或输入一个想问的问题…';
-    $('searchHint').textContent=state.engine==='web'?'回车在新标签页打开搜索结果':'按 / 快速搜索 · Esc 清空';
-    if(state.engine==='web') hideSuggestions();
-    else {render();if(q.value&&document.activeElement===q) showSuggestions();}
-    updateClear();
-  }
-  document.querySelectorAll('[data-engine]').forEach(function(b){b.addEventListener('click',function(){setEngine(b.getAttribute('data-engine'));q.focus();});});
-  document.querySelectorAll('[data-web]').forEach(function(b){
-    b.addEventListener('click',function(){
-      state.web=b.getAttribute('data-web');storage.set('wz_ai_nav_web_engine',state.web);
-      document.querySelectorAll('[data-web]').forEach(function(x){x.setAttribute('aria-pressed',String(x===b));});
-      if(q.value.trim()) $('searchHint').textContent='将使用'+WEB_ENGINES[state.web].name+'搜索';
-    });
-  });
-  function syncWebEngineButtons(){
-    document.querySelectorAll('[data-web]').forEach(function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-web')===state.web));});
-  }
-  function doWebSearch(term){
-    var query=String(term||q.value).trim();
-    if(!query){q.focus();toast('先输入想搜索的内容');return;}
-    var engine=WEB_ENGINES[state.web];
-    pushHistory(query);
-    var url=engine.url+encodeURIComponent(query);
-    openExternal(url);
-    toast('已在新标签页打开'+engine.name+'搜索');
-  }
-  function openSiteWithQuery(site,query){
-    var navId='n'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-    var rec={id:navId,fromSite:'ai-nav',fromName:'玩转 AI 导航',fromUrl:originUrl(),toKey:site.id,toName:site.name,toUrl:site.url,ts:Date.now(),loop:0};
-    try{storage.set('wz_ai_nav_origin_v1',JSON.stringify(rec));storage.set('wz_nav_origin_v1',JSON.stringify(rec));}catch(err){}
-    openConfirmDialog({
-      title:'打开 '+site.name,
-      message:'确认是否打开 '+site.name+'？',
-      confirmText:'打开',
-      cancelText:'取消',
-      onConfirm:function(){openExternal(queryUrl(site,query));}
-    });
-  }
-  function submitAISearch(){
-    hideSuggestions();render();
-    var raw=q.value.trim();
-    var cmd=parseCommand(raw);
-    if(cmd){pushHistory(raw);openSiteWithQuery(cmd.site,cmd.query);q.blur();return;}
-    if(raw)pushHistory(raw);
-    if(window.matchMedia('(max-width:760px)').matches){
-      q.blur();
-      setTimeout(function(){$('apps').scrollIntoView({behavior:'smooth',block:'start'});},60);
-    }
-  }
-  $('searchForm').addEventListener('submit',function(e){
-    e.preventDefault();
-    if(state.engine==='web') doWebSearch();else submitAISearch();
-  });
-  q.addEventListener('input',function(){
-    updateClear();
-    if(state.engine==='ai'){state.suggestionIndex=-1;scheduleRender();showSuggestions();}
-  });
-  q.addEventListener('focus',function(){updateClear();if(state.engine==='ai')showSuggestions();});
-  q.addEventListener('keydown',function(e){
-    if(e.key==='ArrowDown'||e.key==='ArrowUp'){
-      if(state.engine!=='ai'||!state.suggestionSites.length)return;
-      e.preventDefault();
-      if(suggestions.hidden)showSuggestions();
-      var len=state.suggestionSites.length;
-      state.suggestionIndex=e.key==='ArrowDown'?(state.suggestionIndex+1)%len:(state.suggestionIndex<=0?len-1:state.suggestionIndex-1);
-      paintActiveSuggestion();
-    }else if(e.key==='Enter'&&state.engine==='ai'&&state.suggestionIndex>=0&&!suggestions.hidden){
-      e.preventDefault();var site=state.suggestionSites[state.suggestionIndex];if(site)openFromSuggestion(site);
-    }else if(e.key==='Escape'){
-      e.preventDefault();q.value='';state.suggestionIndex=-1;hideSuggestions();render();q.blur();
-    }
-  });
-  $('clearQ').addEventListener('click',function(){q.value='';q.focus();state.suggestionIndex=-1;hideSuggestions();render();});
-  document.addEventListener('click',function(e){if(!e.target.closest('.search-stage'))hideSuggestions();});
-
-  function historyHTML(){
-    var h=historyList();
-    if(!h.length)return '';
-    var chips=h.map(function(x){
-      return '<button class="history-chip" type="button" data-history="'+esc(x)+'"><span>'+esc(x)+'</span><span class="history-x" data-history-x="'+esc(x)+'" aria-label="删除该记录">×</span></button>';
-    }).join('');
-    return '<div class="history-row"><span class="history-title">最近搜索</span>'+chips+'<button class="history-clear" type="button" data-history-clear>清空</button></div>';
-  }
-  function showSuggestions(){
-    var kw=q.value.trim().toLowerCase();
-    if(state.engine!=='ai'){hideSuggestions();return;}
-    if(!kw){
-      var h=historyList();
-      if(!h.length){hideSuggestions();return;}
-      suggestions.innerHTML=historyHTML()+'<div class="suggestion-foot"><span>点击记录填入搜索框</span></div>';
-      suggestions.hidden=false;q.setAttribute('aria-expanded','true');q.removeAttribute('aria-activedescendant');
-      suggestions.querySelectorAll('[data-history]').forEach(function(b){b.addEventListener('click',function(ev){
-        if(ev.target.closest('[data-history-x]'))return;
-        q.value=b.getAttribute('data-history');q.focus();render();showSuggestions();
-      });});
-      suggestions.querySelectorAll('[data-history-x]').forEach(function(b){b.addEventListener('click',function(ev){
-        ev.stopPropagation();removeHistory(b.getAttribute('data-history-x'));showSuggestions();
-      });});
-      var clr=suggestions.querySelector('[data-history-clear]');
-      if(clr)clr.addEventListener('click',function(){storage.set(HISTORY_KEY,'[]');showSuggestions();});
-      return;
-    }
-    var matches=SITES.filter(function(s){return matchKw(s,kw);}).slice(0,5);
-    state.suggestionSites=matches;state.suggestionIndex=-1;
-    if(!matches.length){hideSuggestions();return;}
-    suggestions.innerHTML=matches.map(function(s,i){
-      return '<button class="suggestion" id="suggestion-'+i+'" type="button" role="option" data-suggest="'+esc(s.id)+'" aria-selected="false">'
-        +'<span class="suggestion-icon">'+iconHTML(s)+'</span>'
-        +'<span><span class="suggestion-name">'+esc(s.name)+'</span><span class="suggestion-note" style="display:block">'+esc(s.note)+'</span></span>'
-        +'<span class="suggestion-host">'+esc(host(s.url))+'</span></button>';
-    }).join('')+'<div class="suggestion-foot"><span>↑↓ 选择 · Enter 打开</span><span>Esc 清空</span></div>';
-    suggestions.hidden=false;
-    q.setAttribute('aria-expanded','true');
-    q.removeAttribute('aria-activedescendant');
-    suggestions.querySelectorAll('[data-suggest]').forEach(function(b){
-      b.addEventListener('click',function(){var s=siteById(b.getAttribute('data-suggest'));if(s)openFromSuggestion(s);});
-    });
-  }
-  function paintActiveSuggestion(){
-    var buttons=suggestions.querySelectorAll('[data-suggest]');
-    buttons.forEach(function(b,i){
-      var on=i===state.suggestionIndex;b.classList.toggle('is-active',on);b.setAttribute('aria-selected',String(on));
-      if(on){q.setAttribute('aria-activedescendant',b.id);b.scrollIntoView({block:'nearest'});}
-    });
-  }
-  function hideSuggestions(){suggestions.hidden=true;q.setAttribute('aria-expanded','false');q.removeAttribute('aria-activedescendant');state.suggestionIndex=-1;}
-  function openFromSuggestion(site){
-    hideSuggestions();
-    var siteRec=recordOrigin(site.id);
-    if(!siteRec)return;
-    openConfirmDialog({
-      title:'打开 '+siteRec.name,
-      message:'确认是否打开 '+siteRec.name+'？',
-      confirmText:'打开',
-      cancelText:'取消',
-      onConfirm:function(){openExternal(siteRec.url);}
-    });
-  }
-
-  document.querySelectorAll('[data-query]').forEach(function(b){
-    b.addEventListener('click',function(){
-      setEngine('ai');q.value=b.getAttribute('data-query');q.focus();render();showSuggestions();updateClear();
-    });
-  });
-  $('emptyWeb').addEventListener('click',function(){doWebSearch(q.value);});
-  $('resetFilters').addEventListener('click',function(){
-    var noFavs=state.group==='fav'&&!favs.length;
-    if(noFavs){state.group='all';q.value='';renderFilters();render();$('apps').scrollIntoView({behavior:'smooth',block:'start'});return;}
-    q.value='';state.group='all';renderFilters();render();q.focus();
-  });
-
-  /* ---------- 导出 / 导入偏好：全程本地处理，不上传任何数据 ---------- */
-  var PREFS_APP='wz-ai-nav',PREFS_VERSION=1;
-  function exportPrefs(){
-    var data={
-      app:PREFS_APP,version:PREFS_VERSION,
-      favs:favs.slice(),theme:themeMode,engine:state.engine,web:state.web,
-      savedAt:new Date().toISOString()
-    };
-    try{
-      var blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
-      var url=URL.createObjectURL(blob);
-      var a=document.createElement('a');
-      a.href=url;a.download='玩转AI-导航设置.json';
-      document.body.appendChild(a);a.click();document.body.removeChild(a);
-      setTimeout(function(){URL.revokeObjectURL(url);},1500);
-      toast('设置已导出为本地文件');
-    }catch(e){toast('导出失败，请检查浏览器下载权限');}
-  }
-  function importPrefs(file){
-    if(!file)return;
-    var reader=new FileReader();
-    reader.onload=function(){
-      var data;
-      try{data=JSON.parse(String(reader.result||''));}catch(e){toast('导入失败：不是有效的 JSON 文件');return;}
-      if(!data||typeof data!=='object'||data.app!==PREFS_APP){toast('导入失败：不是本导航页导出的设置');return;}
-      /* 只接受已知站点 ID，收藏最多 3 个 */
-      var nextFavs=Array.isArray(data.favs)?data.favs.filter(function(id){
-        return typeof id==='string'&&SITES.some(function(s){return s.id===id;});
-      }).slice(0,FAV_MAX):[];
-      if(['light','dark','auto'].indexOf(data.theme)>=0){themeMode=data.theme;storage.set(THEME_KEY,themeMode);}
-      if(data.engine==='ai'||data.engine==='web'){state.engine=data.engine;storage.set('wz_ai_nav_search_engine',state.engine);}
-      if(data.web&&WEB_ENGINES[data.web]){state.web=data.web;storage.set('wz_ai_nav_web_engine',state.web);}
-      favs=nextFavs;saveFavs();
-      gridSignature='';filterSignature='';
-      applyTheme();syncWebEngineButtons();setEngine(state.engine);render();
-      toast('已导入设置（收藏 '+nextFavs.length+' 个）');
-    };
-    reader.onerror=function(){toast('导入失败：无法读取文件');};
-    reader.readAsText(file);
-  }
-  $('exportPrefs').addEventListener('click',exportPrefs);
-  $('importPrefs').addEventListener('click',function(){$('importFile').click();});
-  $('importFile').addEventListener('change',function(){
-    var f=this.files&&this.files[0];
-    importPrefs(f);
-    this.value='';
-  });
-
-  /* ---------- 移动端 Dock ---------- */
-  function updateDock(active){
-    document.querySelectorAll('[data-dock]').forEach(function(b){
-      var dock=b.getAttribute('data-dock');
-      var current=(dock==='fav'&&active==='fav')||(dock==='discover'&&active!=='fav');
-      if(current)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');
-    });
-  }
-  document.querySelectorAll('[data-dock]').forEach(function(b){
-    b.addEventListener('click',function(){
-      var act=b.getAttribute('data-dock');
-      if(act==='help'){openHelp();return;}
-      if(act==='search'){
-        window.scrollTo({top:0,behavior:'smooth'});setTimeout(function(){q.focus({preventScroll:true});},260);return;
-      }
-      q.value='';state.group=act==='fav'?'fav':'all';hideSuggestions();renderFilters();render();
-      $('apps').scrollIntoView({behavior:'smooth',block:'start'});
-    });
-  });
-
   /* ---------- 指南弹层与焦点管理 ---------- */
   var helpModal=$('helpModal'),helpPanel=helpModal.querySelector('.modal-panel'),lastFocus=null;
   var shellEl=document.querySelector('.shell'),dockEl=document.querySelector('.mobile-dock');
@@ -1762,11 +1245,7 @@ SOFTWARE.
       }
       return;
     }
-    if(e.key==='/'&&!isTyping()){e.preventDefault();focusSearch();}
-    else if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();focusSearch();}
   });
-  function isTyping(){var a=document.activeElement;return a&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable);}
-  function focusSearch(){window.scrollTo({top:0,behavior:'smooth'});setTimeout(function(){q.focus({preventScroll:true});q.select();},180);}
 
   /* 从脚本导航过来时，显示与来源有关的说明；不伪造对话携带能力。 */
   try{
@@ -1776,10 +1255,10 @@ SOFTWARE.
   /* ---------- 卡密激活门禁 ---------- */
   /* ================= 卡密数据服务（本地持久化 + 模拟异步加载） ================= */
   var DB_KEY='wz_ai_nav_card_db',DEVICE_KEY='wz_ai_nav_device';
-  var SITE_VERSION='20261208.13',SITE_VERSION_KEY='wz_ai_nav_site_version';
+  var SITE_VERSION='20261208.14',SITE_VERSION_KEY='wz_ai_nav_site_version';
   var CARD_APP_VERSION='v2.0 · 3500 卡密';
   var ADMIN_PASS='wz2026admin',ADMIN_KEY='wz_ai_nav_admin';
-  var KEEP_KEYS=[DB_KEY,DEVICE_KEY,'wz_ai_nav_trial_start','wz_ai_nav_activated','wz_ai_nav_card','wz_ai_nav_used',FAV_KEY,THEME_KEY,'wz_ai_nav_search_engine','wz_ai_nav_web_engine',HISTORY_KEY,FAV_MAX_KEY,DENSITY_KEY,ACCENT_KEY,SKIN_KEY];
+  var KEEP_KEYS=[DB_KEY,DEVICE_KEY,'wz_ai_nav_trial_start','wz_ai_nav_activated','wz_ai_nav_card','wz_ai_nav_used',FAV_KEY,THEME_KEY,FAV_MAX_KEY,DENSITY_KEY,ACCENT_KEY,SKIN_KEY];
   var siteUpdated=false;
   function checkFreshCache(){
     var last=storage.get(SITE_VERSION_KEY,null);
@@ -2251,29 +1730,7 @@ SOFTWARE.
   });
 
   /* ---------- 初始化 ---------- */
-  function encodePrefs(){
-    var o={favs:favs.slice(),theme:themeMode,engine:state.engine,web:state.web};
-    try{return btoa(unescape(encodeURIComponent(JSON.stringify(o))));}catch(e){return '';}
-  }
-  function decodePrefs(s){
-    var o;try{o=JSON.parse(decodeURIComponent(escape(atob(s))));}catch(e){return;}
-    if(!o||typeof o!=='object')return;
-    if(Array.isArray(o.favs)){
-      var nf=o.favs.filter(function(id){return typeof id==='string'&&SITES.some(function(x){return x.id===id;});}).slice(0,FAV_MAX);
-      favs=nf;saveFavs();
-    }
-    if(['light','dark','auto'].indexOf(o.theme)>=0){themeMode=o.theme;storage.set(THEME_KEY,themeMode);}
-    if(o.engine==='ai'||o.engine==='web'){state.engine=o.engine;storage.set('wz_ai_nav_search_engine',state.engine);}
-    if(o.web&&WEB_ENGINES[o.web]){state.web=o.web;storage.set('wz_ai_nav_web_engine',state.web);}
-  }
-  function applyHashRoute(){
-    var h=location.hash||'';
-    var pm=h.match(/#prefs=([A-Za-z0-9+/=]+)/);if(pm)decodePrefs(pm[1]);
-    var gm=h.match(/#\/group\/([a-z]+)/);if(gm&&GROUPS.some(function(g){return g.id===gm[1];}))state.group=gm[1];
-    var qm=h.match(/#\/search\?q=([^&]+)/);if(qm)q.value=decodeURIComponent(qm[1]);
-  }
-  applyHashRoute();
-  syncWebEngineButtons();setEngine(state.engine);applyTheme();applyAdminUI();renderFilters();render();
+  applyTheme();applyAdminUI();render();
 })();
 </script>
 
