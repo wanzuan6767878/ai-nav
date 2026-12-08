@@ -830,10 +830,22 @@ SOFTWARE.
     {id:'popai',name:'PopAi',short:'PA',latin:1,url:'https://www.popai.pro/',c:'#20C997',g:'intl',tier:'paid',note:'零一万物 · AI 工作台 · 付费方案为主'},
     {id:'nomi',name:'Nomi',short:'NO',latin:1,url:'https://nomi.ai/',c:'#8E6CF0',g:'intl',tier:'credit',note:'AI 陪伴 · 长期记忆 · 语音聊天'},
     {id:'janitor',name:'Janitor AI',short:'JA',latin:1,url:'https://janitorai.com/',c:'#6B7CFF',g:'intl',tier:'free',note:'角色角色扮演 · 自创智能体 · 浏览器直聊'},
-    {id:'andi',name:'Andi',short:'AN',latin:1,url:'https://andisearch.com/',c:'#2AA7E0',g:'intl',tier:'free',s:'search',note:'隐私友好 · 无广告 AI 搜索'}
+    {id:'andi',name:'Andi',short:'AN',latin:1,url:'https://andisearch.com/',c:'#2AA7E0',g:'intl',tier:'free',s:'search',note:'隐私友好 · 无广告 AI 搜索'},
+    {id:'chatgpt',name:'ChatGPT',short:'GP',latin:1,url:'https://chatgpt.com/',c:'#0B7A5E',g:'intl',tier:'credit',free:1,note:'OpenAI · 生态最全 · 地区限制'},
+    {id:'gemini',name:'Gemini',short:'GE',latin:1,url:'https://gemini.google.com/app',c:'#2B62D9',g:'intl',tier:'credit',free:1,note:'Google · 多模态 · 超长上下文 · 地区限制'},
+    {id:'perplexity',name:'Perplexity',short:'PX',latin:1,url:'https://www.perplexity.ai/',c:'#20808D',g:'intl',tier:'credit',s:'search',note:'AI 搜索 · 引用来源可溯源 · 地区限制'},
+    {id:'grok',name:'Grok',short:'GK',latin:1,url:'https://grok.com/',c:'#1B1B1B',g:'intl',tier:'credit',note:'xAI · 实时对话 · 地区限制'},
+    {id:'mistral',name:'Mistral Vibe',short:'MS',latin:1,url:'https://chat.mistral.ai/',c:'#FA5B0F',g:'intl',tier:'free',note:'Mistral · 开源模型对话 · 地区限制'},
+    {id:'copilot',name:'Copilot',short:'CP',latin:1,url:'https://copilot.microsoft.com/',c:'#5B5CE6',g:'intl',tier:'free',note:'微软 · 日常 AI 助手 · 地区限制'},
+    {id:'poe',name:'Poe',short:'PE',latin:1,url:'https://poe.com/',c:'#7357F0',g:'intl',tier:'credit',note:'Quora · 多模型聚合对话 · 地区限制'},
+    {id:'character',name:'Character.AI',short:'CA',latin:1,url:'https://character.ai/',c:'#5B8DEF',g:'intl',tier:'credit',note:'虚拟角色陪伴对话 · 地区限制'},
+    {id:'meta',name:'Meta AI',short:'MA',latin:1,url:'https://meta.ai/',c:'#0866FF',g:'intl',tier:'free',note:'Meta · Llama 对话助手 · 地区限制'},
+    {id:'you',name:'You.com',short:'YO',latin:1,url:'https://you.com/',c:'#4F46E5',g:'intl',tier:'free',s:'search',note:'隐私友好 · 搜索对话 · 地区限制'},
+    {id:'muse',name:'Meta Muse',short:'MU',latin:1,url:'https://muse.ai/',c:'#0866FF',g:'intl',tier:'credit',free:1,note:'Meta · 个人智能体 · 任务代办 · 地区限制'},
+    {id:'notebooklm',name:'NotebookLM',short:'NB',latin:1,url:'https://notebooklm.google/',c:'#4285F4',g:'intl',tier:'free',note:'Google · 笔记资料对话问答 · 地区限制'}
   ];
   SITES.forEach(function(s){ s.icon=BRAND_ICONS[s.id]||''; });
-  var REC_IDS=['ds','doubao','kimi','yuanbao'],NEW_IDS=[];
+  var REC_IDS=['ds','doubao','kimi','yuanbao'],NEW_IDS=['chatgpt','gemini','perplexity'];
   SITES.forEach(function(s){ s.rec=REC_IDS.indexOf(s.id)>=0?1:0; s.isNew=NEW_IDS.indexOf(s.id)>=0?1:0; });
 
   var ICON = {
@@ -1310,7 +1322,7 @@ SOFTWARE.
   /* ---------- 卡密激活门禁 ---------- */
   /* ================= 卡密数据服务（本地持久化 + 模拟异步加载） ================= */
   var DB_KEY='wz_ai_nav_card_db',DEVICE_KEY='wz_ai_nav_device';
-  var SITE_VERSION='20261209.41',SITE_VERSION_KEY='wz_ai_nav_site_version';
+  var SITE_VERSION='20261209.42',SITE_VERSION_KEY='wz_ai_nav_site_version';
   var CARD_APP_VERSION='v2.0 · 3500 卡密';
   var ADMIN_PASS='wz2026admin',ADMIN_KEY='wz_ai_nav_admin';
   var KEEP_KEYS=[DB_KEY,DEVICE_KEY,ADMIN_KEY,'wz_ai_nav_trial_start','wz_ai_nav_activated','wz_ai_nav_card','wz_ai_nav_used','wz_ai_nav_origin_v1','wz_nav_origin_v1',FAV_KEY,THEME_KEY,FAV_MAX_KEY,DENSITY_KEY,ACCENT_KEY,CUSTOM_ACCENT_KEY,FB_KEY];
