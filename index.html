@@ -436,6 +436,12 @@ html[data-accent="orange"]{--accent:#d9701a;--accent-press:#b85d12;--accent-butt
   .hero h1{font-size:27px}
   .hero-subtitle{font-size:12px}
   .filter-btn{height:38px;padding:0 10px;font-size:11.5px}
+  .nav-confirm-mask{padding:12px}
+  .nav-confirm{border-radius:18px}
+  .nav-confirm-title{padding:18px 16px 6px;font-size:15px}
+  .nav-confirm-msg{padding:0 16px 14px;font-size:12px}
+  .nav-confirm-actions{gap:7px;padding:0 12px 12px}
+  .nav-confirm-btn{min-height:42px;font-size:13px}
 }
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
@@ -1123,9 +1129,12 @@ SOFTWARE.
     return 'file:///'+name;
   }
   function openExternal(url){
-    /* 手机/手表/鸿蒙/内嵌 WebView 多关闭多窗口，动态 a.click() 可能静默失效；这类环境直接当前页导航，老内核也可靠。桌面才新开标签。 */
+    /* 手机/手表/鸿蒙/内嵌 WebView 关闭多窗口，不同壳接受的导航方式不同；按顺序多重尝试，任一成功即可，避免单一方式静默失效。桌面才新开标签。 */
     if(shellMode){
-      try{location.href=url;}catch(err){try{location.replace(url);}catch(e){}}
+      try{window.open(url,'_self');}catch(e){}
+      try{location.assign(url);}catch(e){}
+      try{location.href=url;}catch(e){}
+      try{location.replace(url);}catch(e){}
       return;
     }
     try{
@@ -1161,7 +1170,8 @@ SOFTWARE.
     lastFocus=document.activeElement;helpModal.hidden=false;
     setBackgroundInert(true);
     document.body.style.overflow='hidden';
-    requestAnimationFrame(function(){helpModal.classList.add('is-open');helpPanel.focus({preventScroll:true});});
+    helpModal.classList.add('is-open');if(helpPanel.focus)helpPanel.focus({preventScroll:true});
+    if(window.requestAnimationFrame)requestAnimationFrame(function(){helpPanel.focus({preventScroll:true});});
     setTimeout(function(){var close=$('closeHelp');if(close)close.focus({preventScroll:true});},80);
   }
   function closeHelp(){
@@ -1208,7 +1218,8 @@ SOFTWARE.
   function openFeedback(){
     lastFocus=document.activeElement;fbModal.hidden=false;
     setBackgroundInert(true);document.body.style.overflow='hidden';
-    requestAnimationFrame(function(){fbModal.classList.add('is-open');fbPanel.focus({preventScroll:true});});
+    fbModal.classList.add('is-open');if(fbPanel.focus)fbPanel.focus({preventScroll:true});
+    if(window.requestAnimationFrame)requestAnimationFrame(function(){fbPanel.focus({preventScroll:true});});
   }
   function closeFeedback(){
     if(fbModal.hidden)return;
@@ -1271,7 +1282,7 @@ SOFTWARE.
   /* ---------- 卡密激活门禁 ---------- */
   /* ================= 卡密数据服务（本地持久化 + 模拟异步加载） ================= */
   var DB_KEY='wz_ai_nav_card_db',DEVICE_KEY='wz_ai_nav_device';
-  var SITE_VERSION='20261208.24',SITE_VERSION_KEY='wz_ai_nav_site_version';
+  var SITE_VERSION='20261208.25',SITE_VERSION_KEY='wz_ai_nav_site_version';
   var CARD_APP_VERSION='v2.0 · 3500 卡密';
   var ADMIN_PASS='wz2026admin',ADMIN_KEY='wz_ai_nav_admin';
   var KEEP_KEYS=[DB_KEY,DEVICE_KEY,'wz_ai_nav_trial_start','wz_ai_nav_activated','wz_ai_nav_card','wz_ai_nav_used',FAV_KEY,THEME_KEY,FAV_MAX_KEY,DENSITY_KEY,ACCENT_KEY,CUSTOM_ACCENT_KEY,FB_KEY];
@@ -1518,7 +1529,8 @@ SOFTWARE.
     });
     modal.appendChild(head);modal.appendChild(body);modal.appendChild(foot);mask.appendChild(modal);
     document.body.appendChild(mask);
-    requestAnimationFrame(function(){mask.classList.add('is-open');});
+    mask.classList.add('is-open');
+    if(window.requestAnimationFrame)requestAnimationFrame(function(){mask.classList.add('is-open');});
     function destroy(){mask.classList.remove('is-open');setTimeout(function(){mask.remove();},240);}
     close.addEventListener('click',function(){if(opts.onClose)opts.onClose();destroy();});
     mask.addEventListener('click',function(e){if(e.target===mask){if(opts.onClose)opts.onClose();destroy();}});
@@ -1539,7 +1551,8 @@ SOFTWARE.
     actions.appendChild(cancel);actions.appendChild(confirm);
     box.appendChild(title);box.appendChild(msg);box.appendChild(actions);mask.appendChild(box);
     document.body.appendChild(mask);
-    requestAnimationFrame(function(){mask.classList.add('is-open');});
+    mask.classList.add('is-open');
+    if(window.requestAnimationFrame)requestAnimationFrame(function(){mask.classList.add('is-open');});
     var closed=false;
     function destroy(){if(closed)return;closed=true;mask.classList.remove('is-open');setTimeout(function(){mask.remove();},240);}
     cancel.addEventListener('click',function(){destroy();if(opts.onCancel)opts.onCancel();});
@@ -1574,7 +1587,8 @@ SOFTWARE.
   }
   function mShowPanel(){mLoading.hidden=true;mError.hidden=true;mPanel.hidden=false;if(isAdmin){renderStats();renderTable();}else{renderMyCard();}}
   function openManage(){
-    mMask.hidden=false;requestAnimationFrame(function(){mMask.classList.add('is-open');});
+    mMask.hidden=false;mMask.classList.add('is-open');
+    if(window.requestAnimationFrame)requestAnimationFrame(function(){mMask.classList.add('is-open');});
     applyAdminUI();
     mShowLoading();
     loadCards().then(function(db){mRecords=db;mPage=1;mShowPanel();}).catch(function(){mShowError();});
