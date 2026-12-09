@@ -1603,10 +1603,13 @@ SOFTWARE.
     mask.classList.add('is-open');
     raf(function(){mask.classList.add('is-open');});
     var closed=false;
-    /* 打开后 220ms 为手势残留防护窗口：同一次触摸尚未结束、或焦点漂移带来的合成点击，在窗口内一律不触发关闭/确认，防止弹窗弹起即被自己的手势关掉。 */
-    var openedAt=Date.now(),GUARD_MS=220;
+    /* 打开后 350ms 为手势残留防护窗口：同一次触摸尚未结束、或焦点漂移带来的合成点击，在窗口内一律不触发关闭/确认，防止弹窗弹起即被自己的手势关掉。 */
+    var openedAt=Date.now(),GUARD_MS=350;
     function withinGuard(){return Date.now()-openedAt<GUARD_MS;}
-    function destroy(){if(closed)return;closed=true;document.removeEventListener('keydown',onKey);mask.classList.remove('is-open');mask.style.pointerEvents='none';setTimeout(function(){removeEl(mask);},240);}
+    function destroy(){
+      if(closed)return;closed=true;
+      document.removeEventListener('keydown',onKey);mask.classList.remove('is-open');mask.style.pointerEvents='none';setTimeout(function(){removeEl(mask);},240);
+    }
     function onKey(ev){
       var k=ev.key||({27:'Escape',9:'Tab'}[ev.keyCode]||'');
       if(k==='Escape'){destroy();if(opts.onCancel)opts.onCancel();return;}
@@ -1627,6 +1630,10 @@ SOFTWARE.
       destroy();if(opts.onConfirm)opts.onConfirm();
     });
     mask.addEventListener('click',function(e){
+      /* 坐标先判定：点击落在弹窗本体矩形内一律不关，避免透明背景穿透导致事件 target 落到 mask 而误关闭。 */
+      var br=box.getBoundingClientRect();
+      var inside=e.clientX>=br.left&&e.clientX<=br.right&&e.clientY>=br.top&&e.clientY<=br.bottom;
+      if(inside)return;
       if(e.target!==mask)return;
       if(withinGuard())return;
       destroy();if(opts.onCancel)opts.onCancel();
