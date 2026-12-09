@@ -482,8 +482,8 @@ html[data-accent="orange"]{--accent:#d9701a;--accent-press:#b85d12;--accent-butt
 .nav-manage-btn:hover{color:var(--text);background:var(--glass-strong);transform:translateY(-1px)}
 .nav-manage-btn svg{width:15px;height:15px}
 
-.card-modal-mask{position:fixed;inset:0;z-index:1100;background:rgba(7,14,25,.38);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:22px;opacity:0;transition:opacity .24s var(--ease)}
-.card-modal-mask.is-open{opacity:1}
+.card-modal-mask{position:fixed;inset:0;z-index:1100;background:rgba(7,14,25,.38);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:22px;opacity:0;pointer-events:none;transition:opacity .24s var(--ease)}
+.card-modal-mask.is-open{opacity:1;pointer-events:auto}
 .card-modal{width:100%;max-width:860px;max-height:86vh;display:flex;flex-direction:column;border:1px solid var(--hairline);border-radius:28px;background:var(--glass-strong);box-shadow:var(--shadow-float);backdrop-filter:blur(42px) saturate(190%);-webkit-backdrop-filter:blur(42px) saturate(190%);overflow:hidden;transform:translateY(14px) scale(.98);opacity:0;transition:transform .26s var(--spring),opacity .24s var(--ease)}
 .card-modal-mask.is-open .card-modal{transform:none;opacity:1}
 .card-modal-head{display:flex;align-items:center;gap:10px;padding:18px 22px 14px}
@@ -504,8 +504,8 @@ html[data-accent="orange"]{--accent:#d9701a;--accent-press:#b85d12;--accent-butt
 
 /* iOS 黑白风格跳转确认框 */
 /* ---------- 简约灵动确认浮层（替代 iOS 黑白框） ---------- */
-.nav-confirm-mask{position:fixed;inset:0;z-index:1200;display:flex;align-items:center;justify-content:center;padding:30px;background:rgba(9,15,26,.30);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);opacity:0;transition:opacity .26s var(--ease)}
-.nav-confirm-mask.is-open{opacity:1}
+.nav-confirm-mask{position:fixed;inset:0;z-index:1200;display:flex;align-items:center;justify-content:center;padding:30px;background:rgba(9,15,26,.30);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);opacity:0;pointer-events:none;transition:opacity .26s var(--ease)}
+.nav-confirm-mask.is-open{opacity:1;pointer-events:auto}
 .nav-confirm{width:100%;max-width:316px;border-radius:22px;background:var(--glass-strong);border:1px solid var(--hairline);box-shadow:var(--shadow-float);backdrop-filter:blur(30px) saturate(180%);-webkit-backdrop-filter:blur(30px) saturate(180%);overflow:hidden;transform:translateY(18px) scale(.95);opacity:0;transition:transform .34s var(--spring),opacity .26s var(--ease)}
 .nav-confirm-mask.is-open .nav-confirm{transform:none;opacity:1}
 .nav-confirm-title{padding:24px 22px 8px;font-size:16px;font-weight:650;text-align:center;color:var(--text);line-height:1.35;letter-spacing:-.01em}
@@ -1090,7 +1090,8 @@ SOFTWARE.
     var now=Date.now();
     if(now-lastActionAt<400&&lastActionId===id){if(e.cancelable)e.preventDefault();return;}
     lastActionAt=now;lastActionId=id;
-    if(document.querySelector('.nav-confirm-mask.is-open'))return;
+    var existing=document.querySelector('.nav-confirm-mask.is-open');
+    if(existing)return;
     if(e.cancelable)e.preventDefault();
     openCardConfirm(id);
   }
@@ -1162,6 +1163,11 @@ SOFTWARE.
   }
   function openExternal(url){
     if(!url)return;
+    /* 仅放行 http/https，拦截 javascript:/data: 等可执行协议，避免被卡片数据注入执行脚本。 */
+    var proto='';
+    var m=/^([a-zA-Z][a-zA-Z0-9+.-]*):/.exec(String(url));
+    if(m)proto=m[1].toLowerCase();
+    if(proto!=='http'&&proto!=='https')return;
     if(!shellMode){
       var w=null;
       try{w=window.open(url,'_blank','noopener,noreferrer');}catch(e){}
@@ -1322,7 +1328,7 @@ SOFTWARE.
   /* ---------- 卡密激活门禁 ---------- */
   /* ================= 卡密数据服务（本地持久化 + 模拟异步加载） ================= */
   var DB_KEY='wz_ai_nav_card_db',DEVICE_KEY='wz_ai_nav_device';
-  var SITE_VERSION='20261209.44',SITE_VERSION_KEY='wz_ai_nav_site_version';
+  var SITE_VERSION='20261210.45',SITE_VERSION_KEY='wz_ai_nav_site_version';
   var CARD_APP_VERSION='v2.0 · 3500 卡密';
   var ADMIN_PASS='wz2026admin',ADMIN_KEY='wz_ai_nav_admin';
   var KEEP_KEYS=[DB_KEY,DEVICE_KEY,ADMIN_KEY,'wz_ai_nav_trial_start','wz_ai_nav_activated','wz_ai_nav_card','wz_ai_nav_used','wz_ai_nav_origin_v1','wz_nav_origin_v1',FAV_KEY,THEME_KEY,FAV_MAX_KEY,DENSITY_KEY,ACCENT_KEY,CUSTOM_ACCENT_KEY,FB_KEY];
@@ -1597,6 +1603,9 @@ SOFTWARE.
     mask.classList.add('is-open');
     raf(function(){mask.classList.add('is-open');});
     var closed=false;
+    /* 打开后 220ms 为手势残留防护窗口：同一次触摸尚未结束、或焦点漂移带来的合成点击，在窗口内一律不触发关闭/确认，防止弹窗弹起即被自己的手势关掉。 */
+    var openedAt=Date.now(),GUARD_MS=220;
+    function withinGuard(){return Date.now()-openedAt<GUARD_MS;}
     function destroy(){if(closed)return;closed=true;document.removeEventListener('keydown',onKey);mask.classList.remove('is-open');mask.style.pointerEvents='none';setTimeout(function(){removeEl(mask);},240);}
     function onKey(ev){
       var k=ev.key||({27:'Escape',9:'Tab'}[ev.keyCode]||'');
@@ -1607,10 +1616,21 @@ SOFTWARE.
       }
     }
     document.addEventListener('keydown',onKey);
-    focusEl(confirm);
-    cancel.addEventListener('click',function(){destroy();if(opts.onCancel)opts.onCancel();});
-    confirm.addEventListener('click',function(){destroy();if(opts.onConfirm)opts.onConfirm();});
-    mask.addEventListener('click',function(e){if(e.target===mask){destroy();if(opts.onCancel)opts.onCancel();}});
+    box.setAttribute('tabindex','-1');
+    focusEl(box);
+    cancel.addEventListener('click',function(){
+      if(withinGuard())return;
+      destroy();if(opts.onCancel)opts.onCancel();
+    });
+    confirm.addEventListener('click',function(){
+      if(withinGuard())return;
+      destroy();if(opts.onConfirm)opts.onConfirm();
+    });
+    mask.addEventListener('click',function(e){
+      if(e.target!==mask)return;
+      if(withinGuard())return;
+      destroy();if(opts.onCancel)opts.onCancel();
+    });
     return {destroy:destroy};
   }
   function mShowLoading(){mLoading.hidden=false;mError.hidden=true;mPanel.hidden=true;}
