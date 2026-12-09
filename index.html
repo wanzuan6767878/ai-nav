@@ -1090,7 +1090,7 @@ SOFTWARE.
     var now=Date.now();
     if(now-lastActionAt<400&&lastActionId===id){if(e.cancelable)e.preventDefault();return;}
     lastActionAt=now;lastActionId=id;
-    if(document.querySelector('.nav-confirm-mask'))return;
+    if(document.querySelector('.nav-confirm-mask.is-open'))return;
     if(e.cancelable)e.preventDefault();
     openCardConfirm(id);
   }
@@ -1110,7 +1110,7 @@ SOFTWARE.
   }
   function openCardConfirm(id){
     /* 已有确认框时不再叠加，避免一次手势或快速连点弹出多个确认框。 */
-    if(document.querySelector('.nav-confirm-mask'))return;
+    if(document.querySelector('.nav-confirm-mask.is-open'))return;
     var site=siteById(id);if(!site)return;
     recordOrigin(id);
     openConfirmDialog({
@@ -1322,7 +1322,7 @@ SOFTWARE.
   /* ---------- 卡密激活门禁 ---------- */
   /* ================= 卡密数据服务（本地持久化 + 模拟异步加载） ================= */
   var DB_KEY='wz_ai_nav_card_db',DEVICE_KEY='wz_ai_nav_device';
-  var SITE_VERSION='20261209.42',SITE_VERSION_KEY='wz_ai_nav_site_version';
+  var SITE_VERSION='20261209.43',SITE_VERSION_KEY='wz_ai_nav_site_version';
   var CARD_APP_VERSION='v2.0 · 3500 卡密';
   var ADMIN_PASS='wz2026admin',ADMIN_KEY='wz_ai_nav_admin';
   var KEEP_KEYS=[DB_KEY,DEVICE_KEY,ADMIN_KEY,'wz_ai_nav_trial_start','wz_ai_nav_activated','wz_ai_nav_card','wz_ai_nav_used','wz_ai_nav_origin_v1','wz_nav_origin_v1',FAV_KEY,THEME_KEY,FAV_MAX_KEY,DENSITY_KEY,ACCENT_KEY,CUSTOM_ACCENT_KEY,FB_KEY];
@@ -1574,7 +1574,7 @@ SOFTWARE.
     mask.classList.add('is-open');
     raf(function(){mask.classList.add('is-open');});
     var closedModal=false;
-    function destroy(){if(closedModal)return;closedModal=true;mask.classList.remove('is-open');setTimeout(function(){removeEl(mask);},240);}
+    function destroy(){if(closedModal)return;closedModal=true;mask.classList.remove('is-open');mask.style.pointerEvents='none';mask.style.opacity='0';setTimeout(function(){removeEl(mask);},240);}
     close.addEventListener('click',function(){if(opts.onClose)opts.onClose();destroy();});
     mask.addEventListener('click',function(e){if(e.target===mask){if(opts.onClose)opts.onClose();destroy();}});
     return {mask:mask,modal:modal,body:body,destroy:destroy};
@@ -1597,7 +1597,7 @@ SOFTWARE.
     mask.classList.add('is-open');
     raf(function(){mask.classList.add('is-open');});
     var closed=false;
-    function destroy(){if(closed)return;closed=true;document.removeEventListener('keydown',onKey);mask.classList.remove('is-open');setTimeout(function(){removeEl(mask);},240);}
+    function destroy(){if(closed)return;closed=true;document.removeEventListener('keydown',onKey);mask.classList.remove('is-open');mask.style.pointerEvents='none';mask.style.opacity='0';setTimeout(function(){removeEl(mask);},240);}
     function onKey(ev){
       var k=ev.key||({27:'Escape',9:'Tab'}[ev.keyCode]||'');
       if(k==='Escape'){destroy();if(opts.onCancel)opts.onCancel();return;}
