@@ -356,7 +356,7 @@
     const candidates = new Map();
     selectors.forEach((selector, priority) => {
       // 必须使用 querySelectorAll：同一页面可能同时存在搜索框、隐藏框和聊天输入框。
-      for (const el of $(selector)) {
+      for (const el of $$(selector)) {
         if (!el || !el.isConnected || el.disabled || el.readOnly || !el.getClientRects().length) continue;
         if (el.closest('#aicwa-panel') || el.closest('#aicwa-launch')) continue;
         if (el.matches('[type="search"],input[type="search"]')) continue;
