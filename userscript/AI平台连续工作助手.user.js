@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AI平台连续工作助手（DeepSeek / 元宝 / 豆包 / Kimi）
 // @namespace    https://local.ai-continuity-assistant/
-// @version      2.0.0
+// @version      2.1.0
 // @description  智能记忆候选审查、冲突/过期检查、项目检索、上下文容量估算、聊天快照、跨平台续聊、额度与费用账本。不会调用平台私有接口，也不会绕过额度限制。
 // @author       OpenAI
 // @match        https://chat.deepseek.com/*
@@ -24,8 +24,9 @@
 (() => {
   'use strict';
 
-  const VERSION = '2.0.0';
+  const VERSION = '2.1.0';
   const DB_KEY = 'aicwa_database_v1';
+  const PENDING_HANDOFF_KEY = 'aicwa_pending_handoff_v1';
   const MAX_TRANSCRIPT_CHARS = 90000;
   const MAX_SNAPSHOTS = 30;
   const $ = (s, root = document) => root.querySelector(s);
@@ -300,7 +301,7 @@
     return [
       `【跨平台项目交接卡｜${p.name}】`,
       `生成时间：${new Date().toLocaleString()}`,
-      `原平台：${SITE.label}`,
+      `原平台：${HOSTS[p.snapshots?.at(-1)?.platform]?.label || SITE.label}`,
       `项目更新时间：${p.updatedAt || '未知'}`,
       `交接快照字符数：${transcript.length}`,
       '',
@@ -319,6 +320,79 @@
       '不要臆造缺失信息；如发现事实冲突，列出冲突并询问用户确认。',
       '继续推进时保留已有编号、文件名、数值、人物和决策，不要擅自重置项目。'
     ].join('\n');
+  }
+
+  const PLATFORM_URLS = {
+    deepseek: 'https://chat.deepseek.com/',
+    yuanbao: 'https://yuanbao.tencent.com/',
+    doubao: 'https://www.doubao.com/chat/',
+    kimi: 'https://www.kimi.com/'
+  };
+
+  function findComposer() {
+    const selectors = ['textarea','[contenteditable="true"]','[role="textbox"]','[data-slate-editor="true"]','[data-testid*="chat-input"]','[data-testid*="chat_input"]','[class*="chat-input"] [contenteditable="true"]','[class*="editor"] [contenteditable="true"]'];
+    const candidates = [];
+    for (const selector of selectors) for (const el of $(selector)) {
+      if (!el || !el.isConnected || el.disabled || el.readOnly || !el.getClientRects().length) continue;
+      if (el.closest('#aicwa-panel') || el.closest('#aicwa-launch')) continue;
+      const meta = [el.getAttribute('placeholder'),el.getAttribute('aria-label'),el.getAttribute('data-placeholder'),el.getAttribute('data-testid'),el.getAttribute('class')].filter(Boolean).join(' ').toLowerCase();
+      if (/(search|搜索|查找)/i.test(meta)) continue;
+      const score = (/(输入|消息|发送|提问|prompt|chat|message)/i.test(meta) ? 10 : 0) + (el.matches('textarea,[contenteditable="true"],[data-slate-editor="true"]') ? 3 : 0) + (el.getAttribute('role') === 'textbox' ? 2 : 0);
+      candidates.push({el,score});
+    }
+    candidates.sort((a,b)=>b.score-a.score);
+    return candidates[0]?.el || null;
+  }
+
+  function composerText(el) {
+    return !el ? '' : ('value' in el ? String(el.value || '').trim() : String(el.innerText || el.textContent || '').trim());
+  }
+
+  function fillComposer(el, content) {
+    if (!el || !content || composerText(el)) return false;
+    el.focus();
+    if (el.isContentEditable || el.getAttribute('contenteditable') === 'true' || el.getAttribute('role') === 'textbox') {
+      try {
+        const selection = window.getSelection();
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        selection.removeAllRanges();
+        selection.addRange(range);
+        document.execCommand('insertText', false, content);
+      } catch {}
+      if (!composerText(el)) el.textContent = content;
+      el.dispatchEvent(new InputEvent('input',{bubbles:true,inputType:'insertText',data:content}));
+    } else {
+      const proto = el.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+      const setter = Object.getOwnPropertyDescriptor(proto,'value')?.set;
+      if (setter) setter.call(el,content); else el.value = content;
+      el.dispatchEvent(new InputEvent('input',{bubbles:true,inputType:'insertText',data:content}));
+      el.dispatchEvent(new Event('change',{bubbles:true}));
+    }
+    return composerText(el).length > 0;
+  }
+
+  function startPendingAutoFill() {
+    const pending = GM_getValue(PENDING_HANDOFF_KEY,null);
+    if (!pending || !pending.content || pending.target !== PLATFORM) return;
+    if (Date.now() - Number(pending.createdAt || 0) > 10*60*1000) { GM_setValue(PENDING_HANDOFF_KEY,null); return; }
+    let attempts = 0;
+    const timer = setInterval(() => {
+      attempts += 1;
+      const current = GM_getValue(PENDING_HANDOFF_KEY,null);
+      if (!current || current.id !== pending.id) { clearInterval(timer); return; }
+      const composer = findComposer();
+      if (composer) {
+        if (composerText(composer)) { clearInterval(timer); toast('检测到输入框已有内容，为避免覆盖，已停止自动填入。'); return; }
+        if (fillComposer(composer,pending.content)) {
+          clearInterval(timer);
+          GM_setValue(PENDING_HANDOFF_KEY,null);
+          toast('项目交接内容已自动填入输入框，请检查后手动发送。');
+          return;
+        }
+      }
+      if (attempts >= 60) { clearInterval(timer); toast('暂未找到可用输入框。请确认页面已加载，再点助手按钮重试。'); }
+    },800);
   }
 
   function copyText(text) {
@@ -420,7 +494,11 @@
       <div class="aicwa-note">记忆准确性原则：本栏由你确认和维护；脚本不会把模型猜测自动升级成事实。每次保存会保留版本记录。</div>
       <div class="aicwa-field"><label>当前页面可见聊天提取预览（保存前可编辑）</label><textarea class="tall" id="aicwa-transcript" placeholder="点击下方“读取当前聊天”提取页面中可见的对话……"></textarea></div>
       <div class="aicwa-row"><button class="aicwa-btn" id="aicwa-read-chat">读取当前聊天</button><button class="aicwa-btn" id="aicwa-save-chat">保存聊天快照</button></div><div class="aicwa-note">保存前可在“智能记忆”查看本地 token 粗估、记忆冲突与过期提醒。页面提取范围受当前已加载内容限制。</div>
-      <div class="aicwa-row"><button class="aicwa-btn primary" id="aicwa-copy-handoff">生成并复制续聊交接卡</button><button class="aicwa-btn" id="aicwa-open-new">新标签页打开本站</button></div>
+      <div class="aicwa-field"><label>自动续聊目标平台</label><select id="aicwa-target-platform">
+        <option value="deepseek">DeepSeek</option><option value="yuanbao">腾讯元宝</option><option value="doubao">豆包</option><option value="kimi">Kimi</option>
+      </select></div>
+      <div class="aicwa-row"><button class="aicwa-btn primary" id="aicwa-auto-handoff">自动填入目标平台</button><button class="aicwa-btn" id="aicwa-copy-handoff">仅复制交接卡</button></div>
+      <div class="aicwa-note">自动续聊会一次性填入项目概要、目标边界、已确认事实、决定、待办、结构化记忆、记忆健康摘要、备注和最近聊天快照。为防止误覆盖，不会覆盖已有草稿，也不会自动发送。</div>
       <label class="aicwa-row" style="font-size:12px"><input type="checkbox" id="aicwa-auto-backup" ${db.preferences.autoBackup?'checked':''} style="flex:0 0 auto">允许自动备份当前页面可见聊天（仅本地；默认关闭）</label>
       ${q.detectedNotice ? `<div class="aicwa-warning">检测到疑似平台限制提示：“${esc(q.detectedNotice)}”。建议立即保存聊天快照并生成交接卡。检测只依据页面可见文字，不代表读取了官方额度。</div>` : ''}
     </div>`;
@@ -576,11 +654,19 @@
       if (p && transcript) snapshotTranscript(p, transcript, '续聊前快照');
       copyText(buildHandoff(activeProject(), transcript || ''));
     });
-    $('#aicwa-open-new')?.addEventListener('click', () => {
-      const url = SITE.home;
-      if (typeof GM_openInTab === 'function') GM_openInTab(url, { active: true, insert: true });
-      else window.open(url, '_blank', 'noopener');
-      toast('已打开本站新标签页；请手动新建会话并粘贴交接卡');
+    $('#aicwa-auto-handoff')?.addEventListener('click', () => {
+      saveProjectForm();
+      const p = activeProject();
+      if (!p) return toast('请先创建或选择项目');
+      const transcript = ($('#aicwa-transcript')?.value || '').trim() || extractTranscript();
+      if (transcript) snapshotTranscript(p,transcript,'自动续聊前快照');
+      const target = $('#aicwa-target-platform')?.value || 'deepseek';
+      const content = buildHandoff(p,transcript);
+      GM_setValue(PENDING_HANDOFF_KEY,{id:uid(),target,content,createdAt:Date.now(),source:PLATFORM});
+      const url = PLATFORM_URLS[target];
+      if (typeof GM_openInTab === 'function') GM_openInTab(url,{active:true,insert:true});
+      else window.open(url,'_blank','noopener');
+      toast(`已打开${HOSTS[target].label}，页面就绪后将自动填入完整项目资料。`);
     });
     $('#aicwa-auto-backup')?.addEventListener('change', e => {
       db.preferences.autoBackup = !!e.target.checked; persist();
@@ -687,6 +773,7 @@
   setTimeout(() => {
     observeVisibleUserMessages();
     startPageObserver();
+    startPendingAutoFill();
     if (db.preferences.autoBackup) startAutoBackup();
     if (detectLimitNotice()) {
       launch.textContent = '⚠ 保存对话';
