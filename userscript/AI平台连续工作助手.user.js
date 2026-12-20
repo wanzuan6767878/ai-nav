@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         AI平台连续工作助手（DeepSeek / 元宝 / 豆包 / Kimi）
 // @namespace    https://local.ai-continuity-assistant/
-// @version      2.1.0
+// @version      2.2.0
 // @description  智能记忆候选审查、冲突/过期检查、项目检索、上下文容量估算、聊天快照、跨平台续聊、额度与费用账本。不会调用平台私有接口，也不会绕过额度限制。
 // @author       OpenAI
 // @match        https://chat.deepseek.com/*
@@ -24,7 +24,7 @@
 (() => {
   'use strict';
 
-  const VERSION = '2.1.0';
+  const VERSION = '2.2.0';
   const DB_KEY = 'aicwa_database_v1';
   const PENDING_HANDOFF_KEY = 'aicwa_pending_handoff_v1';
   const MAX_TRANSCRIPT_CHARS = 90000;
@@ -329,19 +329,49 @@
     kimi: 'https://www.kimi.com/'
   };
 
-  function findComposer() {
-    const selectors = ['textarea','[contenteditable="true"]','[role="textbox"]','[data-slate-editor="true"]','[data-testid*="chat-input"]','[data-testid*="chat_input"]','[class*="chat-input"] [contenteditable="true"]','[class*="editor"] [contenteditable="true"]'];
-    const candidates = [];
-    for (const selector of selectors) for (const el of $(selector)) {
-      if (!el || !el.isConnected || el.disabled || el.readOnly || !el.getClientRects().length) continue;
-      if (el.closest('#aicwa-panel') || el.closest('#aicwa-launch')) continue;
-      const meta = [el.getAttribute('placeholder'),el.getAttribute('aria-label'),el.getAttribute('data-placeholder'),el.getAttribute('data-testid'),el.getAttribute('class')].filter(Boolean).join(' ').toLowerCase();
-      if (/(search|搜索|查找)/i.test(meta)) continue;
-      const score = (/(输入|消息|发送|提问|prompt|chat|message)/i.test(meta) ? 10 : 0) + (el.matches('textarea,[contenteditable="true"],[data-slate-editor="true"]') ? 3 : 0) + (el.getAttribute('role') === 'textbox' ? 2 : 0);
-      candidates.push({el,score});
+  // 每个平台独立维护输入框选择器。优先使用平台可见 DOM 特征，通用规则只作兜底。
+  const COMPOSER_ADAPTERS = {
+    deepseek: {
+      selectors: ['textarea[placeholder*="发送"]','textarea[placeholder*="消息"]','textarea[placeholder*="输入"]','[data-testid*="chat-input"]','[contenteditable="true"][data-slate-editor="true"]','[role="textbox"]','textarea','[contenteditable="true"]'],
+      hints: /(发送消息|输入消息|给deepseek|deepseek|chat-input|chat_input)/i
+    },
+    yuanbao: {
+      selectors: ['[data-testid*="chat-input"]','[data-testid*="input"] textarea','textarea[placeholder*="输入"]','textarea[placeholder*="消息"]','[contenteditable="true"][data-placeholder]','[contenteditable="true"]','[role="textbox"]','textarea'],
+      hints: /(输入.*(问题|内容|消息)|发送|元宝|chat-input|textarea)/i
+    },
+    doubao: {
+      selectors: ['[data-testid*="chat_input"]','[data-testid*="chat-input"]','textarea[placeholder*="发送"]','textarea[placeholder*="输入"]','[contenteditable="true"][data-testid]','[contenteditable="true"]','[role="textbox"]','textarea'],
+      hints: /(发送消息|输入.*(问题|内容)|和豆包|豆包|chat_input|chat-input)/i
+    },
+    kimi: {
+      selectors: ['[data-testid*="chat-input"]','[data-testid*="input"] [contenteditable="true"]','[contenteditable="true"][data-placeholder]','[contenteditable="true"]','textarea[placeholder*="输入"]','[role="textbox"]','textarea'],
+      hints: /(输入.*(问题|内容|消息)|发送|kimi|chat-input)/i
     }
-    candidates.sort((a,b)=>b.score-a.score);
-    return candidates[0]?.el || null;
+  };
+  const COMMON_COMPOSER_SELECTORS = ['textarea','[contenteditable="true"]','[role="textbox"]','[data-slate-editor="true"]','[data-testid*="chat-input"]','[data-testid*="chat_input"]'];
+
+  function findComposer() {
+    const adapter = COMPOSER_ADAPTERS[PLATFORM] || { selectors: [] };
+    const selectors = [...adapter.selectors, ...COMMON_COMPOSER_SELECTORS];
+    const candidates = new Map();
+    selectors.forEach((selector, priority) => {
+      // 必须使用 querySelectorAll：同一页面可能同时存在搜索框、隐藏框和聊天输入框。
+      for (const el of $(selector)) {
+        if (!el || !el.isConnected || el.disabled || el.readOnly || !el.getClientRects().length) continue;
+        if (el.closest('#aicwa-panel') || el.closest('#aicwa-launch')) continue;
+        if (el.matches('[type="search"],input[type="search"]')) continue;
+        const meta = [el.getAttribute('placeholder'),el.getAttribute('aria-label'),el.getAttribute('data-placeholder'),el.getAttribute('data-testid'),el.getAttribute('class'),el.getAttribute('role')].filter(Boolean).join(' ').toLowerCase();
+        if (/(search|搜索|查找)/i.test(meta)) continue;
+        const editable = el.matches('textarea,input:not([type]),input[type="text"],[contenteditable="true"],[role="textbox"],[data-slate-editor="true"]');
+        if (!editable) continue;
+        const rect = el.getBoundingClientRect();
+        const hint = adapter.hints?.test(meta) ? 12 : 0;
+        const score = 100 - priority + hint + (el.matches('textarea,[contenteditable="true"],[data-slate-editor="true"]') ? 5 : 0) + (el.getAttribute('role') === 'textbox' ? 2 : 0) + Math.min(3,rect.width/300);
+        const old = candidates.get(el);
+        if (!old || score > old.score) candidates.set(el,{el,score});
+      }
+    });
+    return [...candidates.values()].sort((a,b)=>b.score-a.score)[0]?.el || null;
   }
 
   function composerText(el) {
@@ -351,16 +381,20 @@
   function fillComposer(el, content) {
     if (!el || !content || composerText(el)) return false;
     el.focus();
-    if (el.isContentEditable || el.getAttribute('contenteditable') === 'true' || el.getAttribute('role') === 'textbox') {
+    if (el.isContentEditable || el.getAttribute('contenteditable') === 'true' || el.getAttribute('role') === 'textbox' || el.hasAttribute('data-slate-editor')) {
+      let inserted = false;
       try {
         const selection = window.getSelection();
         const range = document.createRange();
         range.selectNodeContents(el);
         selection.removeAllRanges();
         selection.addRange(range);
-        document.execCommand('insertText', false, content);
+        inserted = document.execCommand('insertText',false,content);
       } catch {}
-      if (!composerText(el)) el.textContent = content;
+      if (!inserted && !composerText(el)) {
+        // 仅在标准编辑命令无效时兜底；随后触发 input 供页面框架感知。
+        el.textContent = content;
+      }
       el.dispatchEvent(new InputEvent('input',{bubbles:true,inputType:'insertText',data:content}));
     } else {
       const proto = el.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
@@ -391,7 +425,7 @@
           return;
         }
       }
-      if (attempts >= 60) { clearInterval(timer); toast('暂未找到可用输入框。请确认页面已加载，再点助手按钮重试。'); }
+      if (attempts >= 90) { clearInterval(timer); toast('暂未找到可用输入框。请确认页面已加载，再点助手按钮重试。'); }
     },800);
   }
 
